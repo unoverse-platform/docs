@@ -30,13 +30,16 @@ between the three changes no address: a definition's URI stays what it always wa
 sheet. Colour shows the semantic roles over the base ramps they borrow from, and Type shows the
 composed text styles over their primitives.
 
-The nav is grouped in three:
+The nav has two sides, switched beside the logo. **Build** is how things run and **Design** is
+how they look and sound. Studio opens on Build, and each side goes back to the screen you last
+had open on it:
 
-| Group | Screens |
+| Side | Screens |
 |---|---|
-| Build | **Apps**, **Templates**, **Components**, **Atoms**, **Styles** |
-| AI | **Skills**, **Prompt Blocks** |
-| Code | **Nodes** |
+| Build | **Agents**, **Tasks**, **Skills**, **Prompt Blocks**, **Nodes** |
+| Design | **Apps**, **Templates**, **Components**, **Atoms**, **Styles**, **Identity** |
+
+The light and dark switch shows only on the screens that draw with your theme.
 
 A header switcher scopes the whole of **studio**: the lists and the preview theme. The
 Components list shows the design system plus your org's own components, and **All** shows

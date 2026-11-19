@@ -97,6 +97,25 @@
                     "layout": {
                       "type": "string"
                     },
+                    "skill": {
+                      "type": "string",
+                      "pattern": "^skills/[a-z0-9][a-z0-9-]*$",
+                      "description": "The skill its caller follows on this step: a path in the task's own org, skills/<name>, never a full address (design/tasks.md, 'A step carries its skill')."
+                    },
+                    "for": {
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "agent"
+                      ],
+                      "description": "Who answers this step (design/tasks.md, 'A step for the person, a step for the Agent'). `person`: the task pauses and asks the person on its own screen (elicitation/create, which the MCP spec makes for users); an Agent calling the task is never shown it, so it cannot answer for them. `agent`: the step reaches the Agent that called the task as its call's result, and the Agent calls again with its answers. MCP leaves who answers to the task: this is where the task says it."
+                    },
+                    "asks": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "uniqueItems": true,
+                      "description": "The answers this step hands back, each the name of one of the task's outputs, for a step whose answers no button writes (design/tasks.md, 'A step asks only its own answers')."
+                    },
                     "preview": {}
                   }
                 }
@@ -782,6 +801,22 @@
           "if": {
             "properties": {
               "type": {
+                "const": "Spline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "$ref": "#/definitions/primitiveSpline"
+          }
+        },
+        {
+          "$comment": "per-primitive dispatch (UNOVERSE_CONFORMANCE §2a)",
+          "if": {
+            "properties": {
+              "type": {
                 "const": "Button"
               }
             },
@@ -952,6 +987,7 @@
             "Icon",
             "Orb",
             "TalkingHead",
+            "Spline",
             "Ref"
           ]
         },
@@ -1573,6 +1609,28 @@
         "size": {},
         "avatar": {},
         "lipsync": {}
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "primitiveSpline": {
+      "type": "object",
+      "description": "The Spline primitive: a 3D scene made in Spline, drawn by Spline's own player. `src` is the scene's address; every other `bind` key names a variable in the scene; `action` runs when an object in the scene is pressed, with its name as `target`. The player loads the first time one is drawn: from the unoverse server when it carries a copy, otherwise from Spline's own public address.",
+      "properties": {
+        "type": {
+          "const": "Spline"
+        },
+        "style": {},
+        "visibleWhen": {},
+        "bind": {},
+        "action": {},
+        "analytics": {},
+        "skeleton": {},
+        "brief": {},
+        "$include": {},
+        "src": {}
       },
       "required": [
         "type"

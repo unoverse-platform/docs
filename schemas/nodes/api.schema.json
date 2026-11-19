@@ -927,6 +927,51 @@
           },
           "additionalProperties": false
         },
+        "conversation": {
+          "type": "object",
+          "required": [
+            "remember",
+            "user",
+            "assistant"
+          ],
+          "description": "CONVERSATION MEMORY FOR A VENDOR THAT KEEPS NOTHING BETWEEN REQUESTS (Anthropic's Messages API keeps a chat for 5 minutes at most and asks the application to keep its own copy). The same job `continuity` does for a vendor that keeps the chat itself (OpenAI's Responses API). The loop keeps what was said in the conversation, one user message and the final answer per run, and exposes it to the request as `history`, which the manifest spreads ahead of the new message:\n\n    messages: history.concat([{ role: 'user', content: config.prompt }]).concat(transcript)\n\nWhat is kept is what was SAID, never a turn's tool calls or thinking, so no earlier turn is replayed in a form the vendor checks.",
+          "properties": {
+            "remember": {
+              "type": "object",
+              "required": [
+                "key"
+              ],
+              "description": "Where the conversation is held, and whether it is this run. Key on the CONVERSATION, not the turn.",
+              "properties": {
+                "when": {
+                  "type": "string",
+                  "description": "Expression: keep and send the conversation only when this is true (the node's own switch)."
+                },
+                "key": {
+                  "type": "string",
+                  "description": "State key the conversation is held under, templated against the run's scope."
+                }
+              },
+              "additionalProperties": false
+            },
+            "user": {
+              "type": "string",
+              "description": "Expression: this run's message from the person, in the vendor's message shape. Has `config` and `scope`."
+            },
+            "assistant": {
+              "type": "string",
+              "description": "Expression: the final answer, in the vendor's message shape. Has `text`."
+            },
+            "keep": {
+              "type": [
+                "number",
+                "string"
+              ],
+              "description": "How many messages to keep, newest last; the oldest fall off whole. Default 40."
+            }
+          },
+          "additionalProperties": false
+        },
         "transcript": {
           "type": "object",
           "additionalProperties": false,
@@ -1003,6 +1048,36 @@
         "data": {
           "$ref": "_defs.schema.json#/definitions/expression",
           "description": "The OBJECT merged into template state. Must evaluate to a plain object; anything else is refused with a log line rather than pushed, because a client merging a string into state would fail far from here."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ask": {
+      "type": "object",
+      "required": [
+        "schema"
+      ],
+      "description": "api/ask.yaml — WHAT THE RUN NOW WAITS ON, recorded after the node settles as the run's open question in the MCP tasks extension's own shape: an `elicitation/create` form (`{ message, requestedSchema }`). A client following the task (`subscriptions/listen`, `notifications/tasks`) reads the step from there and answers it with `tasks/update`.\n\nEvaluated over `output` (the connectors this run emitted) plus the usual roots, as `publish` is, so the question recorded is the step the node actually handed out. A run with no id (a headless evaluation) records nothing.",
+      "properties": {
+        "when": {
+          "$ref": "_defs.schema.json#/definitions/expression",
+          "description": "Record the question when true; false clears the one standing. Absent means always."
+        },
+        "message": {
+          "$ref": "_defs.schema.json#/definitions/expression",
+          "description": "The form's message: the text shown with the question. Absent means an empty message."
+        },
+        "schema": {
+          "$ref": "_defs.schema.json#/definitions/expression",
+          "description": "The form's `requestedSchema`. Must evaluate to a plain object; anything else records nothing and clears the question standing."
+        },
+        "wait": {
+          "$ref": "_defs.schema.json#/definitions/expression",
+          "description": "When true, the node is held on this question until the person answers. Absent means the node waits whenever `answer` is declared."
+        },
+        "answer": {
+          "$ref": "_defs.schema.json#/definitions/expression",
+          "description": "What an accept hands back, with the accepted form's content in scope as `answer`. The node runs again with the value as its next collected input. A decline or a cancel stops the task. Without it the node never waits."
         }
       },
       "additionalProperties": false

@@ -8,7 +8,7 @@ you can:
 
 - create an org repo, a universe or a client app
 - author components, nodes and skills in **studio**
-- run a universe on your machine, and deploy it to your own server
+- run a universe on your machine
 
 ```bash Install it once
 npm install -g unoverse
@@ -57,10 +57,6 @@ Outside a universe, that is the whole surface:
   [1mAfter that[0m
     [32mstudio[0m          Design components, nodes and agent skills
     [32mlint[0m            Check your components, nodes and skills, the same way your universe does
-    [32mdeploy[0m          Put a universe on a cloud
-      [2mdeploy aws            your universe → AWS[0m
-      [2mdeploy digitalocean   your universe → DigitalOcean[0m
-    [32mlogin[0m           Sign in to a universe (deploy asks by itself when needed)
     [32mupdate[0m          Update this CLI
 ```
 
@@ -73,8 +69,6 @@ because there is nothing yet for them to operate:
     [32mstop[0m        Stop it
     [32mcheck[0m       Is it healthy [2m(services, schema, environment)[0m
     [32mlogs[0m        What is it doing [2m(unoverse logs <service> for one)[0m
-    [32mdestroy[0m     Take it down [2m(shows what goes, and what stays)[0m
-                [2munoverse destroy aws   ·   unoverse destroy digitalocean[0m
     [32mdb-allow[0m    Let this machine reach the database [2m(run it when you change network)[0m
 ```
 
@@ -91,7 +85,6 @@ Two work wherever you are: `unoverse create` sets up an org repo, a universe or 
 | --- | --- |
 | `unoverse studio` | Launches **studio**, downloading it on first run. |
 | `unoverse lint` | Checks every component, app, skill, block and node in your org repo. Inside an org repo it takes no argument, because `unoverse.yaml` declares the org. The same check runs on every pull request and before a universe applies a commit. |
-| `unoverse login` | Signs in to a universe. With no address, it uses the universe your org repo's `unoverse.yaml` names. |
 
 Your work ships by `unoverse lint`, then a commit and a push to your org repo. Every universe connected to the repo pulls it ([Environments](/architecture/environments)).
 
@@ -106,7 +99,6 @@ Available inside a universe folder.
 | `unoverse check` | One health answer: containers and endpoints, database schema, and the deeper environment diagnosis. |
 | `unoverse logs` | Opens the Dozzle log viewer. `unoverse logs <service>` streams one service's logs in the terminal. |
 | `unoverse where` | Prints your universe's addresses, local and deployed, probed live. |
-| `unoverse destroy` | Takes the deployment down, showing what goes and what stays. Name the ground when you have two: `unoverse destroy aws`. |
 | `unoverse db-allow` | Lets this machine reach the database. Run it when your network changes. |
 
 ## Next steps

@@ -38,7 +38,9 @@ Copy the closest one's folder shape.
    [Styles and tokens](https://docs.unoverse.ai/design/styles-and-tokens.md).
 8. **A component that asks declares `outputs:`** (the answer names and types) and ends with
    `then: { type: submit }`; an optional ✕ writes `type: cancel`. Nothing else answers, and the
-   platform steps it aside to its chat card once answered. [Components: a component that asks](https://docs.unoverse.ai/design/components.md).
+   platform steps it aside to its chat card once answered. `outputs` is declared once; each
+   step asks only the answers its own layout writes, so give each a `type`, an `enum` for fixed
+   options and a `description`: any model answers that schema. [Components: a component that asks](https://docs.unoverse.ai/design/components.md).
 9. **Meta is ranked.** `whenToUse` in the user's own words, outcome first, disqualify by
    property, never name a sibling.
    [Node discoverability](https://docs.unoverse.ai/nodes/node-discoverability.md).

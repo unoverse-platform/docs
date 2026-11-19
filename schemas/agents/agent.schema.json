@@ -124,7 +124,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^unoverse://tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
+        "pattern": "^unoverse://(tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*|agents/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*)$"
       },
       "description": "The tasks it may call, each by its one URI. A marketplace MCP is a task too: unoverse://tasks/marketplace/signal-save hands over every tool it offers (MCP_TASKS.md § 2a)."
     },

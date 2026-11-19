@@ -245,6 +245,29 @@ bind: { state: callState }
 ```
 </ResponseField>
 
+<ResponseField name="Spline">
+A 3D scene made in Spline, drawn by Spline's own player. `src` is the scene's address. Every
+other `bind` key names a variable in the scene and sets it from the bound field: text, a number
+or true/false. The binding goes both ways: when a press makes the scene change a bound variable
+itself, the new value is written back to the field. Its `action` runs when an object in the scene is pressed, and that object's name
+is `target` in the action's scope. Size it with `style`: given a width and no height it keeps a
+4:3 shape at any width. The player loads the first time a page
+draws one, never before: from the unoverse server when it carries a copy, otherwise from Spline's
+own public address. Code written inside a Spline file is the web player's own and is not part of this
+contract: what a scene must do everywhere is built from its variables, states and events.
+
+```yaml
+type: Spline
+src: https://prod.spline.design/your-scene/scene.splinecode
+bind: { seat: seat }
+style: { width: full }
+action:
+  type: setValue
+  values:
+    - { key: seat, value: "{{target}}" }
+```
+</ResponseField>
+
 ## Helper
 
 <ResponseField name="Ref" post={["added in 1.2"]}>

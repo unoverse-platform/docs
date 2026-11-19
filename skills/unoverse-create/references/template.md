@@ -7,6 +7,11 @@ Everything in the component playbook applies.
 **Exemplar:** `email-digest` in the base set at
 [marketplace/definitions](https://github.com/unoverse-platform/marketplace/tree/main/definitions).
 
+**A template can be put straight on a web page** with `data-unoverse-interface`, and it can load
+its own data as it opens with an `onStart` hook (no workflow). Read
+[Tasks: Loaded by a page](https://docs.unoverse.ai/design/tasks.md) and
+[Lifecycle hooks: A task the template carries](https://docs.unoverse.ai/design/lifecycle-hooks.md).
+
 ## The rules that bite
 
 1. **A template is a component that holds components.** Same shape: external states that
@@ -40,7 +45,15 @@ Everything in the component playbook applies.
    (the `binding`) and, when it hands answers back, an output (`outputs:` plus a button
    ending in `type: submit`). A presentation and a form differ only in the skill the Agent
    carries. [Tasks](https://docs.unoverse.ai/design/tasks.md).
-10. **Meta is ranked.** [Node discoverability](https://docs.unoverse.ai/nodes/node-discoverability.md).
+10. **A task an Agent works step by step is a template.** Each step says who answers it,
+    `for: person` (the task stops and asks on its own screen) or `for: agent` (the step reaches the
+    calling Agent as its call's result); an Agent never answers a person's step. Each step can name the skill the
+    Agent follows on it, `skill: skills/<name>` (a path in the org, never a full address), and
+    asks only its own answers, the proof the step is done: the outputs its layout writes, and
+    the ones it lists itself (`asks: [files, lint]`) when no button writes them. Pauses for a yes, live status,
+    cancel and subtasks come from MCP; never rebuild them in a step or a skill.
+    [Tasks: A step carries its skill, What every task gets from MCP](https://docs.unoverse.ai/design/tasks.md).
+11. **Meta is ranked.** [Node discoverability](https://docs.unoverse.ai/nodes/node-discoverability.md).
 
 ## Workflow
 

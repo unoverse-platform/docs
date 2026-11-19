@@ -331,7 +331,12 @@ them. The component then steps aside to its card in the conversation, where the 
 reopen it. A ✕ that should stop the
 question writes `type: cancel`, and the Agent hears that the person cancelled.
 
-Steps, tabs and states in between answer nothing. Only `submit` and `cancel` do. This is native
+Steps, tabs and states in between answer nothing. Only `submit` and `cancel` do.
+
+`outputs` is declared once and every step shares it. Each step asks for only the answers its
+own layout writes, so give every answer its `type`, an `enum` when it has a fixed set of
+options, and a `description`: that is the schema a person, a host's form or a model answers
+on that step ([Tasks: a step asks only its own answers](/design/tasks)). This is native
 MCP [elicitation](https://modelcontextprotocol.io/specification/latest/client/elicitation), so a
 host like ChatGPT shows its own form from the same `outputs`.
 

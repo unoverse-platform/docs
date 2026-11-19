@@ -56,7 +56,7 @@ A task shows wherever it is needed, and it is the same task in each place:
 
 | Where | How it gets there |
 |---|---|
-| **A web page** | Served in the page's context: the page chose it and draws it in place |
+| **A web page** | Served in the page's context: the page marks where it goes and unoverse draws it there ([Loaded by a page](#loaded-by-a-page)) |
 | **An app** | One of the app's parts |
 | **The unoverse experience** (chat, voice, the screen) | Found by a Spatial search and presented by an Agent |
 
@@ -68,6 +68,42 @@ A task shows wherever it is needed, and it is the same task in each place:
 | **By URI** | A page, or a node's config (`unoverse://templates/<org>/<name>`) | Where the person left it, else its first step |
 | **By id** | An attempt already started, read back from the task table | Where it stopped |
 | **By address** | A link naming an app and a task, by URI or id (`/<org>/app/<app>?task=<task>`); the app opens with the task in it (`docs/mcp/MCP_TASKS.md` § 5c, not built) | As by URI or by id |
+
+### Loaded by a page
+
+A web page can be the app. The page lays out the screen itself and marks where each task goes;
+unoverse draws each one into its mark and joins them to one conversation and one voice. Reach
+for it when a page should open with tasks already on it, with no canvas needed just to show
+them.
+
+Two things on the page:
+
+```html
+<!-- 1. The script, once per page, naming an app that draws nothing: it holds the conversation
+        and the voice (`service: voice`) and binds no workflow, such as unoverse/presence. -->
+<script async src="https://<your-universe>/embed.js" data-app="acme/presence"></script>
+
+<!-- 2. A mark wherever a task goes. Values the page hands it ride on data-unoverse-input. -->
+<div data-unoverse-interface="acme/people-list"></div>
+<div data-unoverse-interface="acme/person-profile" data-unoverse-input='{"id":"per_36a8"}'></div>
+```
+
+The page never sends calls and never draws the task itself. What the task does as it loads is
+the task's own:
+
+| The task should | Give it |
+|---|---|
+| Read and show its data as it loads (a list, a count, a profile) | A task it carries: an `onStart` hook whose calls fetch the data and fill its props ([Lifecycle hooks](/design/lifecycle-hooks#a-task-the-template-carries)). No workflow |
+| Run work that takes time (research, an Agent) as it loads | Its own `binding: { workflow, trigger, autoTrigger: true }`: the page starts that workflow once as it draws the task |
+| Wait for the person | Nothing: it shows at its defaults until they act |
+
+A template that holds a component ([Templates](/design/templates#holding-a-component)) gets one
+instance per item of its list on the page too, and each opens in its own spot. A task on the
+page follows its task state like anywhere else, so a voice or a node moving it moves the page.
+
+The worked example is the unoverse website's presentation page
+(`packages/website/src/pages/PresentationPage.tsx`); the design and its rules are
+`docs/unoverse/design/sdk/UNOVERSE_HOST_PAGE.md`.
 
 ## One state
 
@@ -147,6 +183,166 @@ start the next task with it.
 **Nothing but the task decides when it is finished.** A voice, a chat or the person typing
 are only ways of filling it; the task runs without any of them, and none of them can finish
 it short.
+
+## A step asks only its own answers
+
+A task declares its `outputs` once, on its envelope, and every step shares them. A step asks
+for only the ones its own layout writes (the keys its `setValue` actions set), so a booking
+asks for the day on the day step and the time on the time step, never both at once.
+
+**A step can also list its answers itself**, `asks: [files, lint]` on the step, each the name of
+one of the task's `outputs`. This is for a step an Agent works, whose answers are the proof of
+its work (the files written, a lint result, a picture) and are written by no button. A step asks
+for what its layout writes and what it lists; lint refuses a name the task does not declare.
+
+```yaml
+outputs:
+  files: { type: array, description: Every file written, by its path. }
+  lint: { type: string, description: What lint says now. }
+states:
+  design:
+    states:
+      build:
+        layout: layouts/step-build
+        skill: skills/component-build
+        asks: [files, lint]
+```
+
+The Task Runner hands out the step it is on with those answers as a schema: each one's
+`type`, its `enum` (the options) and its `description`. It is the same `requestedSchema` an
+MCP ask carries (`input_required`, `elicitation/create`), so a person, a host's own form and a
+model all answer the same thing.
+
+**Any model can answer it.** Wire the person's words and the step's schema into a model node:
+the Decision node (a choice per answer, with calibrated probabilities), a structured output
+node, or any other. Its answers go back to the Task Runner as fills. Swapping the model changes
+nothing in the task.
+
+**Every answer is checked against the schema.** A value outside an answer's `enum`, or of the
+wrong `type`, is refused and the step is handed out again, so no model can put a task in a
+state it does not declare. A checked answer is `held`, as any fill is: it shows on screen at
+once, the person can change it, and the step moves on when its answers are held.
+
+**One task, one thing.** Answers that many tasks share, such as extras offered with any
+booking, are their own task, wired after it: the first task's `result` starts the next Task
+Runner. They are never copied into every task that might offer them.
+
+## A step carries its skill
+
+A step can name the skill its caller follows while working it: `skill: skills/<name>` on the
+step, the same way a layout places a part (`ref: components/<name>`): a path inside the task's
+own org, never a full address. The skill is written once, in the org's `skills/` folder, in the
+Agent Skills format, and any step of any task in the org may name it.
+
+The platform turns it into the skill's one address in the MCP Skills extension
+([SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension), Final),
+`skill://<org>/<name>/SKILL.md`, when it hands the step out.
+
+The step handed out carries it the native ways, nothing of our own. A task's result is the one
+thing MCP delivers to the calling model, so the result that hands out the step carries:
+
+| In the result | For |
+|---|---|
+| **The skill's words**, as text | Every host: text in a result always reaches its model |
+| **A `resource_link`** to the skill's address | A host that speaks the Skills extension, which loads the skill its own way (`skills/get`, `resources/read`) and its supporting files only when it reads them |
+
+Either way it is the same skill at the same address. The skill says how to do the step; the
+step's schema says what to hand back, and only the schema is checked. A skill is guidance,
+never an answer, and it grants no tools: the step's caller works with the tools it already has.
+
+The connector lists every skill a task can hand out on `skills/list`, so a caller can also
+find them ahead of the task.
+
+### A step for the person, a step for the Agent
+
+**Each step says who answers it: `for: person` or `for: agent`** (owner, 2026-11-16: said plainly on
+the step, never worked out from something else). MCP leaves who answers to the task, so the task
+states it, on the step:
+
+```yaml
+states:
+  work:
+    states:
+      spec:
+        for: agent
+        layout: layouts/step-spec
+        skill: skills/spec
+        asks: [name, purpose, shows, primaryAction, doneWhen]
+      approve-spec:
+        for: person
+        layout: layouts/step-approve-spec
+```
+
+A step for the Agent usually names the skill it follows (below); a step for the person shows its
+own screen and needs none. Until every task says `for:`, a step that names a skill is read as the
+Agent's and one that names none as the person's. Each reaches its reader the one way MCP has for it (owner,
+2026-11-13: native MCP, nothing of our own):
+
+| Step | Reaches | By |
+|---|---|---|
+| **For the person** (`for: person`) | The person, as a form | `elicitation/create`, on screen or in the host's own form; answered by the screen's submit or `tasks/update` |
+| **For the Agent** (`for: agent`) | The Agent's model | The result of its `tools/call`: the step, its `ref`, the schema of what to hand back, and the skill (above) |
+
+The Agent does the step and calls the task again with the `ref` and its answers. They are
+checked against the step's schema like any answer; a wrong one hands the same step out again,
+and a right one hands out the next. A form cannot reach a model in a host we do not run, and a
+tool result is the only thing MCP delivers to it, so this is the whole of it: one call, one
+step. The task's status says where it is throughout ("Step 4 of 7: build").
+
+**The task keeps its answers between calls**, when its Task Runner is set to (`Keep answers
+between calls`, off by default). A task loaded by its address otherwise keeps nothing, and each
+caller sends back every answer held (a voice does, a page does). On, the answers are kept for the
+signed-in caller, per conversation: each step handed out carries a `conversationId`, the Agent
+passes it back with its answers for that step only, and a new conversation is a new attempt.
+The person's approvals are kept by the task the same way, so they never pass through the Agent.
+
+**Wait for the person.** The Task Runner has a switch, `Wait for the person`, off by default. Off,
+a step is handed out and the node finishes: something after it in the workflow answers (a voice, a
+model, a press on the page). On, a step that is the person's holds the task open
+(`input_required`), and the node waits for their answer from whoever called the task, then
+carries on with it; a decline stops the task. Turn it on for a task an outside Agent works step
+by step, where nothing else in the lane answers. The form the caller's host shows then reads for
+the person: the task, the step number and the step's name; one instruction; and what each choice
+does. A step that asks only a yes (`type: boolean`) shows no tick box: its accept is the yes, and
+its instruction is that answer's own `description`, so write it as one ("Approve this spec to
+start the build.").
+
+## What every task gets from MCP
+
+A task is a native MCP task (the tasks extension on MCP 2026-07-28), so each of these comes
+with it. Design a task around them; never rebuild one in a step or a skill.
+
+| Native | What it is for | Use it for |
+|---|---|---|
+| **A handle** | The call answers at once with the task's id | Long work: the caller carries on and checks back |
+| **Status and status message** | `working`, `input_required`, `completed`, `failed`, `cancelled`, and a line such as "Step 3 of 7: build" | Showing where it is, to the person and the caller |
+| **Pause and ask** | `input_required` with a form (`elicitation/create`), pre-filled from what the task holds; answered on screen or by `tasks/update` | A checkpoint: the person approves a spec, a push |
+| **A checked answer** | Each step's answers are checked against its schema; a wrong one is refused and the step handed out again | Proof before the next step: a lint result, a picture, the files |
+| **Follow live** | `subscriptions/listen` and `notifications/tasks` send the whole task as it changes | Watching several tasks at once without polling |
+| **Cancel** | `tasks/cancel`; its open questions are withdrawn | Stopping work going wrong |
+| **Expiry** | `ttlMs` | Abandoned attempts end on their own |
+| **Subtasks** | A task starts other tasks: one it waits for (its questions go up to the caller), or several side by side | Bigger work as small tasks: an app built from a template task and a node task |
+| **A step's skill** | The Skills extension ([A step carries its skill](#a-step-carries-its-skill)) | How to do each step |
+
+What MCP does not give, on purpose:
+
+- **No asking the caller's model to write** (sampling is deprecated in 2026-07-28). A task that
+  needs a model calls its own, an LLM node in its workflow.
+- **No list of running tasks.** A caller follows only the tasks it started, by their ids; one
+  caller never sees another's.
+
+**The native MCP behind the two kinds of step** (checked against the 2026-07-28 spec, owner,
+2026-11-16): the person's step is an `elicitation/create`, which the spec makes for "users"; the
+Agent's step is the result of its own `tools/call`, MCP's basic loop. Sampling, MCP's one request
+for the caller's model, is deprecated (SEP-2577) and is never used for an Agent's step.
+
+**The same rule however the task is reached** (owner, 2026-11-16). A template task called directly
+by its address answers the same way the Task Runner does: the calling Agent's steps come back as
+its call's result, and only the person's steps become a form. Not built yet: today a template
+called directly asks the person for every answer it declares, so an Agent that calls it waits on
+the person for its own steps (found 2026-11-15, `server/src/mcp/server/tools.ts`).
+
+Not built yet either: a task picked up again after a restart (`docs/mcp/MCP_TASKS.md` step 11).
 
 ## Its events
 
@@ -244,6 +440,20 @@ The standard above is ruled. These parts of it are not yet true in the code:
   empty `outputs` as fields, and passes every prop on the step as `held`, `input: false`
   included, valued with its Studio `preview` or `default`: a mock that looks filled, so an
   `input: true` prop is never asked for.
+- **A step's own answers.** Built 2026-11-10: the compiler stamps each step with the
+  `outputs` its layout writes (`asks` on the step tree), and the Task Runner hands out only the
+  current step's, with `schema`, and drops an answer outside it (`checkedAnswers`). A task
+  served without `asks` is walked as before. Not yet: options taken from a prop (a list that
+  arrives with the data rather than a fixed `enum`) are not designed, and the Decision node's
+  answers (keyed by name, with `choice`) are not yet a shape the Task Runner reads.
+- **A step's skill.** Built 2026-11-13: `skill: skills/<name>` on a step is carried on the step
+  tree, the lint refuses a skill the org does not have, and an org's connection serves the
+  skills its tasks name by the Skills extension (the SDK's own `ext/skills`; a guest is served
+  none), and a finished task whose result hands out a step answers its caller with that step's
+  skill, its words and a link (`skills.ts`, `tasks.ts`). Not yet proven live, and not yet: a
+  step for the Agent end to end. Today a task with
+  answers tells an outside caller to wait for the person, and an answer sent by `tasks/update`
+  to a Task Runner step is dropped (`docs/mcp/MCP_TASKS.md` § 5a, P2).
 - **Update Task is not saved.** What the Update Task node fills is published to the screen
   but never written to the row.
 - **The MCP tools.** Which tools an LLM uses to read, fill, move and submit is not checked.

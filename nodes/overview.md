@@ -106,6 +106,11 @@ Then commit and push. Every universe connected to your org repo pulls every node
 alongside your components and skills. A node type is one per platform: a type another org
 already holds is refused, so a copied node gets your own type.
 
+A node your org made stays in your org. A canvas's node library lists the marketplace's nodes
+and its own org's, and no other org's. A builder working on another org's canvas is not offered
+your node and cannot look it up: it is answered as a node that does not exist. No canvas of
+another org can be saved with it. Marketplace nodes are offered to every org.
+
 ## Nodes to learn from
 
 Every published node is public. Find the one closest to what you are building and mirror it.

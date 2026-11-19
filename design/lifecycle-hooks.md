@@ -228,6 +228,11 @@ only web requests. Drop the template on a page and it runs its task as it loads,
 person viewing it. No canvas, no workflow and no Update Task: the task is a YAML file in the
 template's own folder, and it travels with the template.
 
+Its steps work the same on a page: when the template moves to a step an `onEnterView` hook
+names (a guest presses a film and the template moves to `film`), the page asks for that hook
+with the template's values so far as `props`, and the answer fills the template. So a step can
+fetch what only it needs, such as the times of the one film pressed.
+
 A call names a node by its type and one of its methods, the methods an Agent sees when the
 node is attached to it. `params` is a plain object, or a `return` expression that can read
 `props` and every earlier call. On a web page, `props.today` holds the date and time the page

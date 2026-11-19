@@ -9,6 +9,12 @@ Apps are always an org's own; none ship in the base set. Your exemplar is any ap
 in your org repo, the `chat` app in the public demo org repo
 [acme](https://github.com/unoverse-orgs/acme), and the anatomy on the Apps page.
 
+**A web page can be the app.** When the screen is a page (a website, a demo page), the page
+lays itself out and marks where each task goes with `data-unoverse-interface`; the app behind it
+draws nothing (`service: voice`, no binding), and each template loads its own data. Read
+[Tasks: Loaded by a page](https://docs.unoverse.ai/design/tasks.md) before building an app for a
+page.
+
 ## The rules that bite
 
 1. **An app is a layout with places.** It has ONE state, its external state, and no steps.
