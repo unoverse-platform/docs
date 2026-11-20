@@ -126,8 +126,8 @@ two more to read and copy: `AcmeWeather` and `AcmeChatStream`.
 | Walking pages and accumulating the results | [AirtableFetch](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/airtable/AirtableFetch) |
 | Writing a collection in batches the API accepts | [AirtableInsert](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/airtable/AirtableInsert) |
 | A cheap existence check before an insert | [AirtableExists](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/airtable/AirtableExists) |
-| Caching an answer between runs | [ApolloCompany](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/gtm/ApolloCompany) |
-| Two calls, where the second uses the first | [HunterEnrich](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/gtm/HunterEnrich) |
+| Caching an answer between runs | [ApolloCompany](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/apollo/ApolloCompany) |
+| Two calls, where the second uses the first | [HunterEnrich](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/hunter/HunterEnrich) |
 | Starting a job and waiting for it to finish | [HyperbrowserCrawl](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/hyperbrowser/HyperbrowserCrawl) |
 | Tokens streaming in as they are produced | [OpenAIStream](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/openai/OpenAIStream) |
 | A request whose shape changes with the settings | [OpenAIStructuredOutput](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/openai/OpenAIStructuredOutput) |
@@ -136,7 +136,7 @@ two more to read and copy: `AcmeWeather` and `AcmeChatStream`.
 | A tool loop, and a second model narrating progress | [OpenAIAgent](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/openai/OpenAIAgent) |
 
 Whole packages worth reading: [airtable](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/airtable), [apify](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/apify),
-[aws-dynamodb](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/aws-dynamodb), [aws-s3](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/aws-s3), [gtm](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/gtm),
+[aws-dynamodb](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/aws-dynamodb), [aws-s3](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/aws-s3), [apollo](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/apollo), [hunter](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/hunter),
 [hubspot](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/hubspot), [hyperbrowser](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/hyperbrowser), [openai](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/openai),
 [salesforce](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/salesforce), [search](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/search), [slack](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/slack) and
 [x-search](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/x-search).

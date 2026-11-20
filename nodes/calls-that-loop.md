@@ -368,7 +368,7 @@ queue would never drain, with nothing anywhere reporting it.
 | `paginate` | [AirtableFetch](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/airtable/AirtableFetch) |
 | `chunk` | [AirtableInsert](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/airtable/AirtableInsert) |
 | `poll` | [HyperbrowserCrawl](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/hyperbrowser/HyperbrowserCrawl) |
-| `state` | [ApolloCompany](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/gtm/ApolloCompany) |
+| `state` | [ApolloCompany](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/apollo/ApolloCompany) |
 | `presign` | [aws-s3](https://github.com/unoverse-platform/marketplace/tree/main/definitions/nodes/aws-s3) |
 
 ## Next steps
