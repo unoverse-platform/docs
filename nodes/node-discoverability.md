@@ -95,6 +95,10 @@ second pulls it towards tool-plumbing vocabulary and away from the work.
 The categories are: AI, Voice, Go To Market, Search, Web Scraping, Media & Design, Documents,
 Knowledge & Vectors, Storage & Data, Communication, Flow, Output.
 
+Components take their own ten, by what the person is trying to get done: Navigation,
+Promotion, Commerce, Content, Media, Cards, Data, Input, Conversation, Status.
+[Manifest: category](/reference/manifest) has the list and what goes in each.
+
 Add a new one only when a node's job genuinely fits none of them. Do not force-fit into a
 catch-all.
 

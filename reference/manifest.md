@@ -64,7 +64,28 @@ The text an Agent's search is ranked against, so this is what decides whether th
 </ResponseField>
 
 <ResponseField name="category" type="string">
-The job's domain, used in discovery ranking. Name the work, never the build.
+The job's domain, used in discovery ranking and to group components in Studio. Name the work, never the build.
+
+A component takes one of the ten standard categories. Each names what the person is trying to
+get done when they see it, so one list serves every channel: a website, an app, an ad, an
+email, a chat.
+
+| Category | The person is trying to | For example |
+|---|---|---|
+| Navigation | find their way | nav, footer, tabs, menus |
+| Promotion | be persuaded | hero, call-to-action, features, proof, banner |
+| Commerce | choose and buy | pricing, product, cart, checkout |
+| Content | read and learn | content, questions, team, post |
+| Media | look or watch | image-block, gallery, map, video |
+| Cards | pick from a set of items | card, card-carousel |
+| Data | understand figures | stats, metric-grid, table, charts |
+| Input | tell us something | forms, composer-bar, list-picker |
+| Conversation | talk to an Agent | voice-chat, talking-head, mailbox |
+| Status | know what's happening | thinking-orb, agent-card, progress, empty states |
+
+A category is never a channel (Web, Email), an org, a level (atom, template) or how the thing
+is built. Where a component works belongs in its `whenToUse`. An org may add its own category
+for its local work; the marketplace keeps to these ten.
 </ResponseField>
 
 <ResponseField name="version" type="string">

@@ -315,6 +315,10 @@
               "$ref": "_defs.schema.json#/definitions/expression",
               "description": "Reads the reason out of a failed reply, e.g. \"return response.error\"."
             },
+            "status": {
+              "$ref": "_defs.schema.json#/definitions/expression",
+              "description": "What the job is doing now, in words for the person, read from each poll reply, e.g. \"return response.stage\". Said once per change to whoever runs the node: a tool answered as an MCP task shows it as the task's statusMessage."
+            },
             "url": {
               "$ref": "_defs.schema.json#/definitions/templateOrExpression",
               "description": "Where to ask, built from the START reply, which is the only place the job id exists. Resolved ONCE: re-resolving per attempt against the latest status would work for vendors that echo the id back and break for those that do not.\n\nPolled as a GET at this complete URL. Auth, headers, retry, transport and error carry over from the call, because a status check is the same conversation with the same vendor; the start request's method, body and query do not, because they described starting work."
@@ -755,6 +759,10 @@
               }
             ],
             "description": "The value handed back to the CALLER. A service call returns one value; it does not emit on output connectors, which is why this is `returns` and not `map`. In scope: `response` (the LAST call's reply), `calls.<name>`, `params`, `user`. NOT `config`: a reply goes to a model, and a box's settings are the author's, never the model's; the calls read config to build their requests, server-side, and that is where it stays.\n\nMAY ALSO BE A LITERAL. An object or array is returned exactly as written, with nothing evaluated — for a method that hands back a constant rather than shaping a reply. `getSchema` is the case: tool discovery is a fixed document, and expressing it as a `return { ... }` string meant a large object encoded inside YAML with every inner quote escaped, which no editor could check. Only a STRING is code."
+          },
+          "task": {
+            "type": "boolean",
+            "description": "A method that works for minutes (a training, a long import) answers as a NATIVE MCP TASK on the platform's MCP door (docs/mcp/MCP_TASKS.md): the call answers resultType \"task\" at once, the task's statusMessage is the job's stage (a polled call's poll.status), and it completes with what `returns` gives or fails with the reason. An Agent calls such a method through the door and follows the task. Left out, a method answers in one reply, as every other."
           }
         },
         "additionalProperties": false

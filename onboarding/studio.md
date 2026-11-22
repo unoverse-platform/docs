@@ -47,7 +47,7 @@ acme/
 
 A new org starts with its tokens, its identity, Git with a first commit, and an empty folder for
 every kind you can author: `components/`, `apps/`, `templates/`, `atoms/`, `skills/`, `blocks/`,
-`nodes/`, `agents/`, `objects/` and `pipelines/`. It also carries one check, run on every pull
+`nodes/`, `agents/`, `objects/`, `pipelines/` and `projects/`. It also carries one check, run on every pull
 request: the same lint your universe runs. It holds no samples. For worked examples to read and
 copy, clone the demo org, [Acme](https://github.com/unoverse-orgs/acme).
 

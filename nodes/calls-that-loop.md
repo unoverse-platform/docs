@@ -125,6 +125,12 @@ answer.
 **Always write `failed`.** Without it, a job that fails terminally is polled until it runs
 out of attempts, and you get a timeout instead of the reason.
 
+**`status` says what the job is doing, for a job that takes minutes.** An expression over each
+status reply, in words for the person: `status: "return response.stage === 'naming' ? 'Naming the
+groups' : 'Training'"`. Each new line is said once, to whoever runs the node: a tool answered as
+an MCP task shows it as the task's `statusMessage`, so the person sees the job move instead of a
+wait that looks like a hang. Leave it out and nothing is said.
+
 `until` is asked of the start reply first, before any polling, because some endpoints finish
 inline and return the completed result with no job id at all. A manifest that assumed a
 handle would fail on exactly the fast case.

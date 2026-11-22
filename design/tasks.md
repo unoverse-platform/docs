@@ -354,7 +354,11 @@ A task is a node, and it sends its own events at the moments it saves, however i
 | **Step** | the step and the answers | `step` |
 | **Finished** | the attempt completes | `finished` |
 
-Nothing else sends a task's events. `analytics` is separate: it only reports to the page's
+Nothing else sends a task's events to the journey. Outside systems (ChatGPT, another host)
+hear a task by MCP Events (`io.modelcontextprotocol/events`), read from the task's own
+record, the one `notifications/tasks` is read from; no second copy is kept
+([MCP Events](https://github.com/modelcontextprotocol/ext-events); owner 2026-11-21).
+`analytics` is separate: it only reports to the page's
 analytics tool, when declared, and never decides whether an event is written
 ([Analytics](/design/analytics)).
 
