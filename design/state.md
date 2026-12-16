@@ -152,12 +152,13 @@ never build transport.
 
 ### State you cannot write
 
-Three things are managed for you. Project them, and never simulate them.
+Four things are managed for you. Project them, and never simulate them.
 
 | | You read | Never |
 |---|---|---|
 | Conversation and lifecycle | The derived `isStreaming` and `isEmpty` flags | Simulate them. A stuck flag is a delivery bug to report |
 | Voice | `callState`, projected by the SDK's voice service | Wire audio |
+| A start that failed | `startFailed`, true while the app's last start did not reach its task | Guess it from an empty prop. Show your own words for it: `visibleWhen: startFailed` |
 | Host chrome | The embedding host's own props | Put it in the store |
 
 An app binds the voice service by declaring `service: voice` in its manifest.

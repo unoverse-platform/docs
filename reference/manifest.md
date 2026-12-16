@@ -75,9 +75,9 @@ email, a chat.
 | Navigation | find their way | nav, footer, tabs, menus |
 | Promotion | be persuaded | hero, call-to-action, features, proof, banner |
 | Commerce | choose and buy | pricing, product, cart, checkout |
-| Content | read and learn | content, questions, team, post |
+| Content | read and learn | content, questions, post |
 | Media | look or watch | image-block, gallery, map, video |
-| Cards | pick from a set of items | card, card-carousel |
+| Cards | pick from a set of items | card, card-carousel, card-grid |
 | Data | understand figures | stats, metric-grid, table, charts |
 | Input | tell us something | forms, composer-bar, list-picker |
 | Conversation | talk to an Agent | voice-chat, talking-head, mailbox |

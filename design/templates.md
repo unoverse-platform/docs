@@ -252,9 +252,9 @@ Every preview is ignored at runtime. A real fill replaces all of it.
 
 ## Blocks
 
-A **block** is a small reusable template: a band that holds the reading measure, a
+A **block** is a small reusable template: the container a page sits in, a
 two-column pair, a card frame. It exists so a page's column arithmetic is written once
-instead of repeated on every band.
+instead of repeated on every section.
 
 A block is not a new kind. It is a flat template file in the templates home with
 `category: Block` and no manifest, and its whole body is a `root:` drawing:
@@ -262,7 +262,7 @@ A block is not a new kind. It is a flat template file in the templates home with
 ```yaml
 unoverse: "1.0"
 type: template
-name: band
+name: container
 category: Block
 root:
   type: Box
@@ -286,7 +286,7 @@ block's opening with your own content, and a `Ref` without children keeps the bl
 
 ```yaml
 - type: Ref
-  ref: band
+  ref: container
   children:
     - type: Ref
       ref: components/opening

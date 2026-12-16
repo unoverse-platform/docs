@@ -67,7 +67,7 @@ A task shows wherever it is needed, and it is the same task in each place:
 | **From Spatial** | An Agent finds it and opens it as an MCP tool | Where the person left it, else its first step |
 | **By URI** | A page, or a node's config (`unoverse://templates/<org>/<name>`) | Where the person left it, else its first step |
 | **By id** | An attempt already started, read back from the task table | Where it stopped |
-| **By address** | A link naming an app and a task, by URI or id (`/<org>/app/<app>?task=<task>`); the app opens with the task in it (`docs/mcp/MCP_TASKS.md` § 5c, not built) | As by URI or by id |
+| **By address** | A route naming an app and a task, by URI or id (`/<org>/<app>/<task>`); the app opens with the task in it (`docs/mcp/MCP_TASKS.md` § 5c; built in the canvas for an id, not yet for a URI) | As by URI or by id |
 
 ### Loaded by a page
 
@@ -245,6 +245,10 @@ thing MCP delivers to the calling model, so the result that hands out the step c
 |---|---|
 | **The skill's words**, as text | Every host: text in a result always reaches its model |
 | **A `resource_link`** to the skill's address | A host that speaks the Skills extension, which loads the skill its own way (`skills/get`, `resources/read`) and its supporting files only when it reads them |
+
+**Only a step can name a skill.** A task with steps (a template, or a component with states)
+hands out the skill of the step it is on. A task that is a Task Start wired straight to its nodes
+has no step, so it hands out no skill: the Agent calling it works from what it already has.
 
 Either way it is the same skill at the same address. The skill says how to do the step; the
 step's schema says what to hand back, and only the schema is checked. A skill is guidance,
@@ -484,6 +488,26 @@ ways in (Spatial, Slack, email, its calendar) and the tasks it may call, each by
 (`unoverse://tasks/<org>/<name>`). An Agent lives in Spatial, so a person or another Agent finds
 it there and wakes it. How to write one: the `unoverse-create` skill's agent reference; the
 design: `docs/architecture/signal/AGENTS.md` in the platform repo.
+
+### The tasks it starts with
+
+An Agent with many tasks does not start a run holding every one. It starts with a short list of
+them by name, and loads a task's full definition when the work needs it, by search
+([Many tools](/nodes/mcp-services)). A task it uses in almost every run can be there from the
+start instead, so it never searches for it. The task says so in the Agent's file, with the model
+providers' own word, `defer_loading`:
+
+```yaml
+tasks:
+  - unoverse://tasks/acme/companies          # found by search when the work needs it
+  - uri: unoverse://tasks/acme/take-story    # there from the start of every run
+    defer_loading: false
+```
+
+A plain URI is found by search. Keep `defer_loading: false` to the 3 to 5 tasks the Agent uses in
+almost every run: each one is read on every step of every run, used or not, and lint warns above
+five. An Agent's memory and its skill reader are always there from the start; they are not tasks
+and need no line. Studio marks each such task "From the start" on the Agent's page.
 
 ## What happens when a workflow task is called
 

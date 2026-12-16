@@ -1060,6 +1060,10 @@
       },
       "additionalProperties": false
     },
+    "show": {
+      "$ref": "_defs.schema.json#/definitions/expression",
+      "description": "api/show.yaml — COMPONENTS THE NODE PUTS ON THE CALLER'S LIVE SCREEN, BY RULE, IN ORDER, e.g. \"return (output.result.pieces || []).map(p => ({ component: p.component, props: p.props }))\". For a node whose answer IS what the person sees and which decides it with no model: each item names a component that already exists (`<org>/<name>`, or a bare marketplace name) and the data it is drawn with, top of the page first, and each is sent as any component is (a `COMPONENT_INIT` naming it, which the SDK reads by that name and draws).\n\nNOT the card lane: a search's rows are data and draw nothing (`renderComponents`, where a model chooses). An item that names no component is left out.\n\nEvaluated over `output`, after the node settles, as `publish` is. Each item takes its own place on the screen, keyed by the node and its position. Fire-and-forget: with no live session (builder, tests, headless, cron) it does nothing and says so in the log."
+    },
     "ask": {
       "type": "object",
       "required": [

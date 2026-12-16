@@ -49,6 +49,7 @@ The rules themselves are taught where you use them:
 | If the lint complains about | Read |
 |---|---|
 | Raw values, style keys, invented scale steps | [Styles and tokens](/design/styles-and-tokens) |
+| A bare `Button`, `Input` or `Select` | [The design system](/design/design-system) |
 | An unknown primitive, or an illegal condition | [Essentials](/design/essentials) |
 | Props, `values:`, or a self-guarding `Switch` | [Components](/design/components) |
 | A state tree, or a layout path that does not resolve | [State](/design/state) |

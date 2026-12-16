@@ -43,7 +43,7 @@ requires:
 | `features` | Three to eight short lines on what someone can **do**, not how it works |
 
 Categories are `ai`, `storage`, `ingest`, `communication`, `cloud`, `flow`, `media`,
-`search` and `productivity`.
+`search`, `productivity` and `analytics`.
 
 This is a different list from the `category` on a node. A package category groups it in the
 marketplace; a node category describes the job that node does. Both are enums, and confusing

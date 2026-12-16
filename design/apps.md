@@ -139,6 +139,59 @@ The first of these that speaks wins:
    ([State](/design/state)).
 3. Otherwise, `chat`.
 
+### The call's buttons
+
+A voice app's buttons carry one of three actions, answered by the SDK's voice service:
+`startCall`, `endCall` and `toggleMute`. A `call-button` atom draws the button only; the
+`Ref` gives it its action, and without one the button does nothing.
+
+```yaml
+- type: Ref
+  ref: call-button
+  with: { icon: micOff }
+  action: toggleMute
+```
+
+Actions chain with `then`, so a button that ends the call and stops the task does both:
+`endCall`, `then` `cancel`.
+
+### Stopping, and a start that fails
+
+A button that should stop the task writes `type: cancel` ([Components](/design/components),
+Answering): the open question is cancelled and the Agent hears that the person cancelled.
+To say so on screen, set a value in the app's own state first (`setAppValue`, since the app is not a component) and cancel `then`:
+
+```yaml
+action:
+  type: setAppValue
+  values:
+    - key: stopped
+      value: true
+  then:
+    type: cancel
+```
+
+When the app's start does not reach its task, the app's state holds `startFailed`
+([State](/design/state), State you cannot write). Show your own words for it with
+`visibleWhen: startFailed`. Never read an empty prop as "it failed": a prop is also empty
+while it loads.
+
+### Seeing an app in studio
+
+**studio** shows an app the way it runs. Each template or component of the org whose state
+names one of the app's places is listed under the app as what it **Shows**. The one picked
+is drawn in its place with its sample values, and its steps are listed under it, to look
+at one by one. When only one names a place, it is shown without picking.
+
+Nothing is set on the app for this. It is read from the same `place:` the screen reads at
+runtime, so what you see is what a person gets. An app whose place stays empty in
+**studio** will be empty for the person too: give the template's state its `place:`
+([Templates](/design/templates), Arriving in an app).
+
+The picture an Agent takes of an app is drawn the same way. It names what each place
+shows, takes `step` for one step of it, and `showing` to say which when several name the
+same place.
+
 The model sets the screen with a list: what it names stays or appears, and what is on
 screen and not named steps aside, to its chip in the conversation or off the screen.
 Calling a task shows it. A search never draws anything. [State](/design/state) covers the

@@ -27,6 +27,10 @@ page.
    it goes (`place: rail`, `place: main`); an app missing that place sends it into the
    conversation, which a voice app does not draw. `chat`, the conversation, every app has.
    The lint refuses a missing place by name.
+   **studio** shows the app with what names its places inside it, listed under the app as
+   what it Shows, with its steps. A place that stays empty there is empty for the person:
+   the template's state is missing its `place:`. Never give the app steps of its own to
+   stand in for the template's.
 3. **No slot claims by state.** A `ComponentSlot` with `select.where` on `state` is the
    retired ladder and a lint error in an app with places, as is a second app state.
 4. **Moods are not states.** A welcome hero on an empty conversation, a call's phases:

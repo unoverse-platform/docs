@@ -77,7 +77,7 @@ Space between children.
 ## Layout
 
 ```yaml
-style: { direction: row, align: center, justify: between }
+style: { direction: row, align: center, justify: space-between }
 ```
 
 <ResponseField name="overflow">
@@ -136,7 +136,7 @@ Alignment across the direction children run in.
 </ResponseField>
 
 <ResponseField name="justify">
-Alignment along the direction children run in.
+Alignment along the direction children run in. Takes `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`, written in full: `between` alone is ignored on the web.
 <div className="ref-takes">CSS `justify-content`</div>
 </ResponseField>
 
@@ -303,6 +303,12 @@ style: { fit: cover }
 <ResponseField name="fit">
 How an image fills its box.
 <div className="ref-takes">CSS `object-fit`</div>
+</ResponseField>
+
+<ResponseField name="fitAlign">
+Which part of a cropped image is kept: `top`, `center` or `bottom`. With `fit: cover`, `top` keeps
+the top of a tall picture, as a page's thumbnail does.
+<div className="ref-takes">`top`, `center`, `bottom` (CSS `object-position`)</div>
 </ResponseField>
 
 ## Motion

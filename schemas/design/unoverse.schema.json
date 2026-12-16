@@ -1245,6 +1245,7 @@
           "color",
           "textAlign",
           "fit",
+          "fitAlign",
           "transform",
           "transition",
           "animation",
@@ -1650,10 +1651,11 @@
           "type": "object",
           "propertyNames": {
             "enum": [
-              "label"
+              "label",
+              "link"
             ]
           },
-          "description": "Button reads bind.label."
+          "description": "Button reads bind.label, and bind.link (a markdown link: bound to one, the Button is drawn as that link)."
         },
         "action": {},
         "analytics": {},

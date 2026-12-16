@@ -123,10 +123,29 @@
     "tasks": {
       "type": "array",
       "items": {
-        "type": "string",
-        "pattern": "^unoverse://(tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*|agents/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*)$"
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^unoverse://(tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*|tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9_-]*|agents/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*)$"
+          },
+          {
+            "type": "object",
+            "required": ["uri"],
+            "additionalProperties": false,
+            "properties": {
+              "uri": {
+                "type": "string",
+                "pattern": "^unoverse://(tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9._-]*|tasks/[a-z0-9][a-z0-9-]*/[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9][A-Za-z0-9_-]*|agents/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*)$"
+              },
+              "defer_loading": {
+                "type": "boolean",
+                "description": "false: the task is there from the start of every run. Left out or true: it is found by search when the work needs it. Keep false to the 3 to 5 tasks used in almost every run."
+              }
+            }
+          }
+        ]
       },
-      "description": "The tasks it may call, each by its one URI. A marketplace MCP is a task too: unoverse://tasks/marketplace/signal-save hands over every tool it offers (MCP_TASKS.md § 2a)."
+      "description": "A task is its URI, or { uri, defer_loading } when it says how it is loaded (docs.unoverse.ai/design/tasks, \"The tasks it starts with\"). The tasks it may call, each by its address. A canvas's Task Start is written with its canvas, unoverse://tasks/<org>/<workflow>/<name>, so it is opened directly and never searched for. Everything else by its one URI: a pipeline, an app, a template or a component. A marketplace task is a node that offers MCP tools, never any other node (MCP_TASKS.md § 2a, owner 2026-11-26)."
     },
     "access": {
       "type": "array",
@@ -135,6 +154,14 @@
         "pattern": "^[a-z0-9-]+:[a-z0-9-]+$"
       },
       "description": "The most it may ever do (noun:verb). None: no one's information."
+    },
+    "writes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9._-][A-Za-z0-9._/-]*/$"
+      },
+      "description": "The folders of an org's repo its saves may touch, each ending in /, e.g. [site/, .github/workflows/]. A save of a file outside them is refused at the repo door. None: it writes as before (AGENTS.md § 3, \"Where it may write\")."
     },
     "triggers": {
       "type": "array",

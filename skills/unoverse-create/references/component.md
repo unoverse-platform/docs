@@ -36,6 +36,9 @@ Copy the closest one's folder shape.
    never in code. [Lifecycle hooks](https://docs.unoverse.ai/design/lifecycle-hooks.md).
 7. **Tokens only.** A raw value or an invented space step is a lint error.
    [Styles and tokens](https://docs.unoverse.ai/design/styles-and-tokens.md).
+   A control is never written bare: a `Button`, `Input` or `Select` with no `style` is a
+   lint error. Compose the atom with a `Ref` (`button`, `form-text`, `form-long`).
+   [The design system](https://docs.unoverse.ai/design/design-system.md).
 8. **A component that asks declares `outputs:`** (the answer names and types) and ends with
    `then: { type: submit }`; an optional ✕ writes `type: cancel`. Nothing else answers, and the
    platform steps it aside to its chat card once answered. `outputs` is declared once; each

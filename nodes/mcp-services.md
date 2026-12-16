@@ -117,13 +117,14 @@ instead of all of them:
 
 | Tool | What it does |
 |---|---|
-| `search_tools` | Takes a plain description of the job and answers with the few tools that fit it, each with its full input schema and the server it comes from |
+| `search_tools` | Takes a plain description of the job, or the exact names of the tools wanted, and answers with the tools that fit, each with its full input schema and the server it comes from. Five at most unless the model asks for more with `limit`; tools asked for by name all come. A tool already answered in the run is named, never sent again |
 | `call_tool` | Calls one of those tools by name, with its arguments |
 
 Below the threshold nothing changes: every tool is offered as before.
 
-Some tools are never held back: Spatial search, the screen verbs, and any tool a search or an
-open page has already given the Agent. A server's `instructions` still reach the Agent in
+Some tools are never held back: Spatial search, the screen verbs, any tool a search or an
+open page has already given the Agent, an Agent's memory and skill reader, and any task its file
+marks `defer_loading: false` ([Tasks, "The tasks it starts with"](/design/tasks)). A server's `instructions` still reach the Agent in
 full, so a rule that spans its tools is known before any tool is loaded.
 
 **The tool list never changes during a run.** Every call goes through `call_tool`, so the

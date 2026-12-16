@@ -192,7 +192,7 @@ styleKeys:
   direction:  { group: Layout, css: "flex-direction", summary: "Whether children run in a row or a column." }
   wrap:       { group: Layout, css: "flex-wrap", summary: "Whether children wrap onto another line." }
   align:      { group: Layout, css: "align-items", summary: "Alignment across the direction children run in." }
-  justify:    { group: Layout, css: "justify-content", summary: "Alignment along the direction children run in." }
+  justify:    { group: Layout, css: "justify-content", summary: "Alignment along the direction children run in. Takes `start`, `center`, `end`, `space-between`, `space-around` or `space-evenly`, written in full: `between` alone is ignored on the web." }
   display:    { group: Layout, css: "display", summary: "Whether the element takes part in layout at all." }
   overflow:   { group: Layout, css: "overflow", summary: "What happens to content larger than the box." }
   position:   { group: Layout, css: "position", summary: "How the element is placed against its parent." }
@@ -249,7 +249,7 @@ styleKeys:
 styleGroups:
   Size: 'style: { width: full, maxWidth: reading, height: "20" }'
   Spacing: 'style: { padding: "6", gap: "3" }'
-  Layout: 'style: { direction: row, align: center, justify: between }'
+  Layout: 'style: { direction: row, align: center, justify: space-between }'
   Grid: 'style: { columns: "12", gap: "4" }   # a child then takes span: "4"'
   Container: 'style: { container: inline-size, hideBelow: "120" }'
   Surface: 'style: { background: surface.base, border: subtle, radius: lg }'

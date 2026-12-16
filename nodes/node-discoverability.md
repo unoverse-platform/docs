@@ -92,8 +92,8 @@ Mechanism last, always. It is necessary for wiring and fatal for ranking when it
 you built it. A node that produces a document is `Documents`, not `Agent Tools`, because the
 second pulls it towards tool-plumbing vocabulary and away from the work.
 
-The categories are: AI, Voice, Go To Market, Search, Web Scraping, Media & Design, Documents,
-Knowledge & Vectors, Storage & Data, Communication, Flow, Output.
+The categories are: AI, Voice, Go To Market, Search, Analytics, Web Scraping, Media & Design,
+Documents, Knowledge & Vectors, Storage & Data, Communication, Flow, Output.
 
 Components take their own ten, by what the person is trying to get done: Navigation,
 Promotion, Commerce, Content, Media, Cards, Data, Input, Conversation, Status.

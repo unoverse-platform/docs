@@ -149,6 +149,10 @@
         "emitsExternally": {
           "const": true,
           "description": "This node EMITS outside the platform: it sends, posts, charges, or writes into somewhere the platform cannot take back (a mailbox, a payment, a third-party record).\n\nTEST RUNS WITHHOLD IT. runTest / startTestRun / stepNode trace what the node would have done and do NOT perform it, because the build loop re-runs a workflow after every stage and an emitting node would otherwise deliver a real message to a real person once per attempt. A real send is a real run of the workflow, never a test. There is no flag to override this: an effect with no inverse is not something a test gets to do.\n\nSet it whenever the effect cannot be undone by the engine. Deleting a scratch row is undoable and does NOT need it; sending an email, charging a card, posting to a third party, or firing a webhook does. If in doubt, set it \u2014 a withheld node costs a build nothing, an unwanted send costs a real person something.\n\nOnly ever set it to TRUE. Omit it otherwise: `emitsExternally: false` is the default and says nothing.\n\nThis is the POSITIVE half of the distinction `cacheable` already describes. `cacheable: false` says a node is effectful only by omission, which nothing downstream can act on."
+        },
+        "display": {
+          "const": true,
+          "description": "This node DRAWS: its job is to put what it is handed on the watching person's screen, as a design-system component placed on a canvas does. The engine treats it as it treats those: it runs as soon as any input reaches it, it keeps its inputs, and it runs again each time one of them changes, so words streamed to it by a wire are drawn as they arrive. It is never paused for a debug step and its runs are traced once, at the end.\n\nOnly ever set it to TRUE, and only on a node at the END of a lane whose every input is something to draw. A node that calls a service or decides anything must not: it would run before its inputs are all there, and once for every streamed chunk."
         }
       },
       "additionalProperties": false

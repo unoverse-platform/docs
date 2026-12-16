@@ -39,6 +39,23 @@ Everything resolves by its bare name, from anywhere in your org:
 Two rules keep the tiers clean, and the lint enforces both: your own artifacts never take
 a name the design system uses, and the design system never references anything of yours.
 
+A third keeps the brand on every control. A `Button`, `Input` or `Select` written with no
+`style` carries no token, so it draws with none of your colours, type or shape. The lint
+refuses it and names the atoms to compose instead: `button` or `outline-button` for an
+action, `form-text` for one line, `form-long` for several sentences, `form-select` or
+`form-dropdown` for a choice.
+
+```yaml
+# refused: a bare control
+- type: Button
+  value: Continue
+
+# the atom, wearing your brand
+- type: Ref
+  ref: button
+  with: { label: Continue }
+```
+
 ## Read it as sample code
 
 Every piece is a working exemplar of the platform's own conventions, and the code is one

@@ -39,7 +39,8 @@
         "flow",
         "media",
         "search",
-        "productivity"
+        "productivity",
+        "analytics"
       ],
       "description": "The PACKAGE vocabulary, deliberately different from the NODE category vocabulary in _defs.schema.json. This one groups the marketplace; that one describes a node's job (package-marketplace.md)."
     },
@@ -154,6 +155,10 @@
         "renderComponents": {
           "type": "boolean",
           "description": "The executor renders the COMPONENTS a service method's rows name (metadata.app) onto the caller's live screen. Declare it, or a package using `renderComponents` on an older runtime silently renders nothing."
+        },
+        "show": {
+          "type": "boolean",
+          "description": "The executor sends the components a node's api/show.yaml names to the caller's live screen, in order. Declared for the same reason as publish: on an older runtime nothing is sent, and a node whose whole job is the screen looks like it worked."
         },
         "publish": {
           "type": "boolean",

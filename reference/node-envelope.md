@@ -78,7 +78,7 @@ Whether the node appears in the library, or is reachable only by another node.
 </ResponseField>
 
 <ResponseField name="capabilities" type="object">
-Engine behaviour this node opts into: `cacheable` for a pure read, `emitsExternally` for an effect that cannot be undone.
+Engine behaviour this node opts into: `cacheable` for a pure read, `emitsExternally` for an effect that cannot be undone, `display` for a node at the end of a lane that draws what it is handed and draws again each time an input changes.
 </ResponseField>
 
 <ResponseField name="interface" type="interface.schema.json">
