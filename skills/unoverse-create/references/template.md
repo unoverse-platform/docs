@@ -47,7 +47,9 @@ its own data as it opens with an `onStart` hook (no workflow). Read
    carries. [Tasks](https://docs.unoverse.ai/design/tasks.md).
 10. **A task an Agent works step by step is a template.** Each step says who answers it,
     `for: person` (the task stops and asks on its own screen) or `for: agent` (the step reaches the
-    calling Agent as its call's result); an Agent never answers a person's step. Each step can name the skill the
+    calling Agent as its call's result); an Agent never answers a person's step. A task with several
+    people or Agents names them once, `participants:` (each a name and what it is: `person`, an
+    Agent's address, `unoverse://agents/<org>/<name>`, or `rule`, a step the task's own workflow answers), and a step says `for: <that name>`. Each step can name the skill the
     Agent follows on it, `skill: skills/<name>` (a path in the org, never a full address), and
     asks only its own answers, the proof the step is done: the outputs its layout writes, and
     the ones it lists itself (`asks: [files, lint]`) when no button writes them. Pauses for a yes, live status,

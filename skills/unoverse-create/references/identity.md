@@ -24,7 +24,9 @@ stay as shipped.
    capitalisation. Never paraphrase a name.
 4. **A field the sources do not answer stays empty.** An empty string or an empty list.
    Never fill space, never infer from the industry.
-5. **Respect `maxLength` and `maxItems`.** Quote where the brief says quote.
+5. **Respect `maxLength` and `maxItems`.** Quote where the brief says quote. The lint refuses
+   an answer over its limit and says the limit and by how much, so lint after each document
+   and fix what it names before handing the work on.
 6. **Trees keep their shape.** `units`, `brands` and `goals` are lists of `{ name, what }` or
    `{ name, why }`, nested under the same key only where the organisation nests them.
    `values` is a flat list of `{ name, what }`.

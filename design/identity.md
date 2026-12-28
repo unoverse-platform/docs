@@ -64,6 +64,11 @@ Your agent does the research and writes the defaults. The `unoverse-create` skil
 the rules, and `unoverse update` installs it. Only `default` values change; the briefs and
 the manifests stay as shipped.
 
+The lint holds every answer to its limits: a value longer than its `maxLength`, a list with
+more entries than its `maxItems`, an entry carrying a field its list does not have, and a
+field the document does not ask for are each an error, and the message says the limit and
+by how much it was passed. An empty answer is never an error.
+
 Fill `organisation` first. Its `what` and `vocabulary` ground every extraction and every
 Agent that runs as this org, so the actual lines of work and the actual product names
 matter more than prose.

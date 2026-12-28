@@ -818,6 +818,21 @@
           "$ref": "_defs.schema.json#/definitions/expression",
           "description": "DUPLEX ONLY. How the system prompt is RE-SENT on a live socket when the skills in force change, over `skillsText` (the platform's rendering of what applies here) plus the usual scope. OpenAI realtime wants { type: 'session.update', session: { instructions } }.\n\nA region-attached skill is decided by WHERE the conversation is standing, so it can come into force or clear at any moment. An HTTP turn rebuilds its prompt every request and needs nothing here; a socket sent `instructions` once at the handshake and must announce the change on purpose, or the model keeps working to a prompt that no longer describes where it is.\n\nRepeat the configured prompt alongside `skillsText`: a merge REPLACES the field it names, so sending the skills alone would drop the node's role.\n\nOmit for a vendor whose instructions genuinely cannot change mid-session; the runtime logs that the model will not be told."
         },
+        "appended": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "HTTP ONLY. For a vendor that ties its thinking to what was sent before it (Claude: a thinking block is bound to the system prompt, the tools and every earlier message, and a request that sends it back after any of them changed is refused). With this declared, the loop sends the tools and `skillsText` of the START of the run on every turn of it, and says each change in a message added to the transcript after the results of the turn that caused it, and left there.\n\nOmit for a vendor that takes a changed tool list and prompt each request: it is sent the grown list and the rebuilt prompt, as before.",
+          "properties": {
+            "tools": {
+              "$ref": "_defs.schema.json#/definitions/expression",
+              "description": "The message that offers the tools unlocked on this turn, over `tools` (each already in this vendor's envelope, by `tool`). Claude wants { role: 'system', content: [{ type: 'tool_addition', tool: { type: 'tool_definition', definition } }] }."
+            },
+            "skills": {
+              "$ref": "_defs.schema.json#/definitions/expression",
+              "description": "The message that says the skills now in force, over `skillsText` (the platform's wording of the change, the whole set, or that none applies). Claude wants { role: 'system', content: skillsText }."
+            }
+          }
+        },
         "choiceInto": {
           "type": "string",
           "description": "Request body key for tool choice, e.g. tool_choice. Omit if the vendor has none."

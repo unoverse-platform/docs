@@ -140,12 +140,21 @@
               "defer_loading": {
                 "type": "boolean",
                 "description": "false: the task is there from the start of every run. Left out or true: it is found by search when the work needs it. Keep false to the 3 to 5 tasks used in almost every run."
+              },
+              "configs": {
+                "type": "object",
+                "description": "Only for a marketplace MCP, which is one URI and many tools: the tools it has from the start of every run, each by its name, as { defer_loading: false }. They count toward the same 3 to 5 (docs/architecture/signal/CONTEXT.md, \"The tools an Agent starts with\").",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": { "defer_loading": { "type": "boolean" } }
+                }
               }
             }
           }
         ]
       },
-      "description": "A task is its URI, or { uri, defer_loading } when it says how it is loaded (docs.unoverse.ai/design/tasks, \"The tasks it starts with\"). The tasks it may call, each by its address. A canvas's Task Start is written with its canvas, unoverse://tasks/<org>/<workflow>/<name>, so it is opened directly and never searched for. Everything else by its one URI: a pipeline, an app, a template or a component. A marketplace task is a node that offers MCP tools, never any other node (MCP_TASKS.md § 2a, owner 2026-11-26)."
+      "description": "A task is its URI, or { uri, defer_loading } when it says how it is loaded, or { uri, configs } for the tools of a marketplace MCP (docs.unoverse.ai/design/tasks, \"The tasks it starts with\"). The tasks it may call, each by its address. A canvas's Task Start is written with its canvas, unoverse://tasks/<org>/<workflow>/<name>, so it is opened directly and never searched for. Everything else by its one URI: a pipeline, an app, a template or a component. A marketplace task is a node that offers MCP tools, never any other node (MCP_TASKS.md § 2a, owner 2026-11-26)."
     },
     "access": {
       "type": "array",

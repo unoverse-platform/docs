@@ -50,7 +50,7 @@ the page. It never restates a page, so when the two disagree, the page wins.
 | A component or atom, including a page the AI fills | `references/component.md` |
 | An app: a chat surface, a shell around components | `references/app.md` |
 | A template: a component that holds components, such as a menu or an email | `references/template.md` |
-| A task an Agent works step by step, a skill on each step (a builder, a wizard) | `references/template.md`, then [Tasks](https://docs.unoverse.ai/design/tasks.md) |
+| A task: steps a person, an Agent or a workflow answers, each handing answers back (a form, a booking, a builder, a wizard) | [Create a task](https://docs.unoverse.ai/design/create-a-task.md) first: the task is written and linted before anything is drawn. Then `references/template.md` and [Tasks](https://docs.unoverse.ai/design/tasks.md) |
 | An Agent: someone who does work by calling tasks, with a soul, a model, a daily budget and ways to be reached (Slack, email, its calendar, Spatial) | `references/agent.md` |
 | A brand: an org pack, a rebrand, a clone for a new client | `references/brand.md` |
 | The org's identity: who it is, its brand, its purpose, its story, filled from its own sources | `references/identity.md` |

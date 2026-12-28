@@ -22,9 +22,9 @@
         "fake": {
           "type": "object",
           "additionalProperties": {
-            "type": "object"
+            "type": ["object", "array"]
           },
-          "description": "Per collect step name, the node's outputs as if it had run."
+          "description": "Per collect step name, the node's outputs as if it had run. For a step with for, the list of its replies, one per item."
         },
         "inputs": {
           "type": "object",

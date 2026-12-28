@@ -136,6 +136,27 @@ cache-safe options; adding tools mid-run would break the cache at that point.
 description that says what the tool is for is found; one that says how it works is not
 ([Node discoverability](/nodes/node-discoverability)).
 
+### When what was sent must stay as it was sent
+
+Some models tie their thinking to everything sent before it: the system prompt, the tools and every
+earlier message. Claude does. Send its thinking back after any of those changed and the request is
+refused. A run with progressive discovery changes two of them: a search unlocks tools, and a search
+can put a skill in force.
+
+Declare `appended` and the loop keeps the tools and the skills of the start of the run on every
+turn, and says each change in a message added after the results of the turn that caused it:
+
+```yaml
+appended:
+  tools: "return { role: 'system', content: tools.map((t) => ({ type: 'tool_addition', tool: { type: 'tool_definition', definition: t } })) }"
+  skills: "return { role: 'system', content: skillsText }"
+```
+
+`tools` is given the tools unlocked on that turn, each already in the shape `tool` makes.
+`skills` is given the whole set now in force, in the platform's words. A prompt that says the date
+reads `runStarted`, so the day does not turn over mid-run. Leave `appended` out for a vendor that
+takes a changed list and prompt on each request.
+
 ### Two limits, and why both exist
 
 `maxTurns` bounds how long the loop may run. Set it to 1 and the node answers in a single

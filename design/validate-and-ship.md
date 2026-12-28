@@ -54,6 +54,7 @@ The rules themselves are taught where you use them:
 | Props, `values:`, or a self-guarding `Switch` | [Components](/design/components) |
 | A state tree, or a layout path that does not resolve | [State](/design/state) |
 | Discovery meta, or a slot that selects too broadly | [Apps](/design/apps) |
+| An identity answer longer than its limit, a list with too many entries, or an entry with a field its list does not have | [Identity](/design/identity) |
 
 [Reference](/reference/overview) is the generated field list behind all of it.
 

@@ -1,0 +1,259 @@
+---
+sidebarTitle: "Create a task"
+title: "Create a task"
+---
+
+Start from the task, never from the screen. A task says what is to be finished, who takes part,
+the steps in order and what each step hands back. Once that is written and checked, the screen
+is one view per step, and each view already knows what it must show and collect.
+
+Work in this order. Each part is checked before the next is started.
+
+| # | Part | You write | Checked by |
+| --- | --- | --- | --- |
+| 1 | **The task** | Who takes part, the answers, the steps. No drawing | `unoverse lint` |
+| 2 | **The records** | What the task reads and what it makes | The list, read against the steps |
+| 3 | **The views** | One view per step | **studio**, step by step |
+| 4 | **The workflow** | The workflow that works it | One real run |
+
+What a task is, and what every task gets from MCP, is on [Tasks](/design/tasks). This page is
+how to write one.
+
+## 1. Write the task
+
+Answer four questions in plain words before any file:
+
+| Question | Becomes |
+| --- | --- |
+| What finishes it? | The last step, and the answers the task hands back |
+| Who takes part? | `participants` |
+| What are the steps, in order? | `states`, and the steps inside |
+| What does each step hand back? | `outputs`, and `asks` on each step |
+
+**One task, one thing.** A task that books a visit books a visit. Paying for it, or changing
+it, is its own task, started after this one.
+
+Then write the envelope. This one books a visit: the customer says what it is for and the day,
+a free time is found, and they confirm it.
+
+```yaml templates/book-visit/book-visit.yaml
+unoverse: "1.0"
+type: template
+name: book-visit
+
+# WHO TAKES PART, declared once. A step says who it is for by one of these names.
+participants:
+  customer: person
+  house: rule            # answered by the task's own workflow (manifest.yaml, binding)
+
+# THE ANSWERS, declared once. Every step shares them and asks only its own.
+outputs:
+  reason:    { type: string, minLength: 1, description: What the visit is for, in the customer's own words. }
+  day:       { type: string, description: The day the customer wants, as YYYY-MM-DD. }
+  slot:      { type: string, description: The free time found on that day, as the customer reads it. Written by the workflow. }
+  confirmed: { type: boolean, description: Book this time. }
+
+# WHAT A STEP SHOWS that the person did not type on it. Same names as the answers, so what is held fills them.
+props:
+  reason: { type: string, input: true, description: What the visit is for., preview: A yearly check }
+  day:    { type: string, input: true, description: The day asked for., preview: "2027-01-14" }
+  slot:   { type: string, input: true, description: The free time found., preview: "Thursday 14 January, 10:30" }
+
+# THE STEPS, in order. Each says who it is for and what it hands back.
+states:
+  visit:
+    layout: layouts/visit
+    states:
+      details:
+        for: customer
+        layout: layouts/step-details
+        asks: [reason, day]
+      find:
+        for: house
+        layout: layouts/step-find
+        asks: [slot]
+      confirm:
+        for: customer
+        layout: layouts/step-confirm
+        asks: [confirmed]
+        otherwise: details      # a no empties the answers from details on, and starts there again
+```
+
+The words a task uses:
+
+| Word | Says |
+| --- | --- |
+| `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`), or `rule`, whose steps the task's own workflow answers |
+| `outputs` | Every answer the task holds, declared once. Give each a `type`, an `enum` when the options are fixed, and a `description`: that is what a person, a host's form or a model answers |
+| `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants |
+| `asks` | The answers this step hands back, by their names in `outputs` |
+| `otherwise` | The earlier step to go back to when this step's yes-or-no answer is a no. The answers from that step up to this one are emptied; everything before is kept |
+| `skill` | For an Agent's step: the skill it follows, `skill: skills/<name>` ([Tasks: a step carries its skill](/design/tasks#a-step-carries-its-skill)) |
+
+**A template or a component.** A task that a workflow works is a template: its manifest names
+the workflow, and a component's manifest names none. A task that only asks a person and hands
+the answers back to whoever opened it may be a component
+([Components: a component that asks](/design/components#a-component-that-asks)).
+
+**Never rebuild what MCP gives.** Saving, picking up later, "Step 2 of 3", cancel, expiry and
+the pause for a person's answer come with every task. None of them is a step
+([Tasks: what every task gets from MCP](/design/tasks#what-every-task-gets-from-mcp)).
+
+Check it before drawing anything:
+
+```bash
+unoverse lint
+```
+
+The lint refuses:
+
+- a step for someone the task does not name
+- an answer in `asks` that `outputs` does not declare
+- an `otherwise` that is not an earlier step, or a step with one that asks no yes-or-no answer
+- a skill the org does not have
+- a rule with no workflow named in the manifest
+
+## 2. Name the records
+
+List what the task reads and what it makes, each as a kind of record: here, the free times it
+reads and the visit it makes. Read the list against the steps:
+
+- Every answer a person is not asked for has a source: a record, the workflow, or an Agent.
+- Nothing about one product, place or person is written into the task. It arrives as data, in a
+  prop the workflow fills.
+
+A kind of record the org does not have yet goes in the org's `objects/` folder first. Each
+view is then drawn against real fields.
+
+## 3. Draw one view per step
+
+Each step has one layout. It shows what the step needs and collects only the answers the step
+asks for.
+
+<CodeGroup>
+
+```yaml layouts/visit.yaml
+# THE SHELL every step draws in: one Switch on the step, one case per step.
+type: Box
+style: { direction: column, gap: "4", width: full, padding: "5" }
+children:
+  - type: Switch
+    on: state
+    cases:
+      details: { $include: layouts/step-details }
+      find:    { $include: layouts/step-find }
+      confirm: { $include: layouts/step-confirm }
+      default: { $include: layouts/step-details }
+```
+
+```yaml layouts/step-details.yaml
+# DETAILS (for: customer). Writes `reason` and `day`, then hands them back.
+type: Box
+style: { direction: column, gap: "4", width: full }
+children:
+  - type: Ref
+    ref: form-text
+    props: { value: reason }
+    with: { label: What is the visit for?, placeholder: "For example: a yearly check" }
+  - type: Ref
+    ref: form-date
+    props: { value: day }
+    with: { label: Which day? }
+  - type: Ref
+    ref: button
+    with: { label: Find a time }
+    action: { type: submit }
+```
+
+```yaml layouts/step-find.yaml
+# FIND (for: house). Nobody is asked: the workflow hands back `slot`.
+type: Text
+value: Finding a free time on that day.
+style: { font: body.md, color: text.secondary }
+```
+
+```yaml layouts/step-confirm.yaml
+# CONFIRM (for: customer). Shows what is held, and writes `confirmed`: yes books, no goes back.
+type: Box
+style: { direction: column, gap: "4", width: full }
+children:
+  - type: Ref
+    ref: detail-row
+    props: { value: reason }
+    with: { label: Visit }
+  - type: Ref
+    ref: detail-row
+    props: { value: slot }
+    with: { label: Time }
+    style: { borderBottom: none }
+  - type: Ref
+    ref: button
+    with: { label: Book this time }
+    action:
+      type: setValue
+      values: [ { key: confirmed, value: true } ]
+      then: { type: submit }
+  - type: Ref
+    ref: outline-button
+    with: { label: Choose another day }
+    action:
+      type: setValue
+      values: [ { key: confirmed, value: false } ]
+      then: { type: submit }
+```
+
+</CodeGroup>
+
+The rules for a view:
+
+| Rule | Why |
+| --- | --- |
+| A field writes an answer by its name: `props: { value: <answer> }` on a form atom | The step asks for what its layout writes |
+| A person's step ends in a button whose action is, or ends in, `type: submit` | The submit hands the step's answers back, and the task hands out the next step |
+| A view need not move the step | Once a step's answers are held the task hands out the next one, so the screen, a voice and an Agent agree where it is |
+| A step for a rule or an Agent has no button | Nobody presses anything: the workflow or the Agent answers |
+| What a step shows but did not collect is a prop of the same name, with a `preview` | **studio** draws every step finished, and the held answer fills it at run time |
+| Use the design system's parts | The form atoms, the buttons and the rows already exist ([Design system](/design/design-system)) |
+
+Open the task in **studio** and walk every step at several widths.
+
+## 4. Name the workflow
+
+The manifest carries the discovery meta, and the workflow that works the task:
+
+```yaml templates/book-visit/manifest.yaml
+title: Book a visit
+description: Books one visit. The customer says what it is for and the day, a free time is found, and they confirm it.
+whenToUse: >-
+  Book a visit. I need an appointment, can I come in on Thursday, find me a time, book me in.
+  It books one visit at one time. Not for changing or cancelling a visit already booked.
+category: Input
+version: 0.1.0
+# THE WORKFLOW THAT WORKS IT: it answers the house's step and receives the finished answers.
+binding: { workflow: wf-book-visit, trigger: start }
+```
+
+The workflow is built on a canvas. It does two things for the task:
+
+| It | How |
+| --- | --- |
+| Answers each step that is for a rule | The Task Runner hands the step out saying `for: rule`, and the nodes after it supply the answer ([Tasks: run by a node](/design/tasks#run-by-a-node)) |
+| Receives the finished answers | The submit that completes the task calls the workflow at its trigger with them ([Tasks: the submit](/design/tasks#the-submit)) |
+
+The task is done when one real run goes from the first step to the last and hands back its
+answers. Open what it handed back and read it.
+
+## Done means
+
+- `unoverse lint` passes with no warning on the task
+- Every step says who it is for and what it asks
+- Every answer has a type and a description, and a source
+- Every step is drawn in **studio**
+- The manifest names a workflow that exists, and one real run finished
+
+## Related
+
+- [Tasks](/design/tasks): what a task is, how it is loaded, its one state, what MCP gives it.
+- [Templates](/design/templates) and [Components](/design/components): the files a task is written in.
+- [State](/design/state): states, steps and where each is drawn.
+- [Validate and ship](/design/validate-and-ship): lint, **studio**, and how work reaches a universe.

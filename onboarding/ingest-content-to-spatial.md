@@ -59,7 +59,7 @@ Each connector brings content in from a different place, and the list keeps grow
 | **Apify** | Datasets, runs, or actors from Apify | An Apify credential |
 | **Apify Chunk** | The same, semantically chunked for search | An Apify credential |
 | **Cloudinary** | Images from your Cloudinary library | A Cloudinary credential |
-| **Google Sheets** | Rows from a public spreadsheet | A Google API credential |
+| **Google Sheets** | Rows from a public spreadsheet | Nothing: the sheet shared so anyone with the link can view it; paste its link |
 
 Add the credential first in **canvas** under **Credentials**, the same flow as [Create Your First Agent](/onboarding/create-your-first-agent).
 

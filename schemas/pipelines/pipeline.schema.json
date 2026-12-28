@@ -80,7 +80,12 @@
           },
           "config": {
             "type": "object",
-            "description": "The node's config, with {{ config.* }} and {{ collect.<earlier>.* }} references."
+            "description": "The node's config, with {{ config.* }} and {{ collect.<earlier>.* }} references. Under for, also {{ item.* }} and {{ index }}."
+          },
+          "for": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A list an earlier step gave, as {{ collect.<step>.<list> }} or a return expression. The node runs once per item, and this step's output is the list of its replies, in order."
           }
         },
         "additionalProperties": false
@@ -105,6 +110,10 @@
             "type": "string",
             "description": "The row's identity, over item, when the collect node does not give one (item.universalId)."
           },
+          "sourceTitle": {
+            "type": "string",
+            "description": "The name of the source the row came from, as a person knows it (a sheet's own name: {{ collect.sheet.title }}), over item, index, config and collect. The inbox heads the source's rows with it; absent, the heading is the last part of the row's address."
+          },
           "content": {
             "type": "object",
             "description": "What the row carries instead of the item as listed, each value over item, index, config and collect."
@@ -113,6 +122,11 @@
             "type": "object",
             "description": "Whose the row is: names to references over the run (collect, config, item), written as `about` on every record the row's reads make; never an identity (SIGNAL.md § 4b).",
             "additionalProperties": { "type": "string" }
+          },
+          "section": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "The one section every record of the row is listed under, a kebab-case name (cards), written as `metadata.section` on each. Absent: the first folder of the page's address."
           }
         },
         "additionalProperties": {

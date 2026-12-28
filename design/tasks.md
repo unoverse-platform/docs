@@ -28,10 +28,12 @@ a task, whatever it is for:
 |---|---|---|
 | **Steps** | The state tree: external states, with the steps nested inside them as internal state | `<name>.yaml`, `states:` |
 | **Props** | What is on each step. `input: true` means an Agent or a workflow fills it; `input: false` means it is drawn from its `default` | On the component, or on the parts a template holds |
-| **Input** | The workflow or pipeline that works it | The meta: `binding: { workflow, trigger }` or `binding: { pipeline }` on a component, template or app manifest; for a workflow task, its own Task Start (the Input Trigger: name, input schema, result from) |
+| **Input** | The workflow or pipeline that works it | The meta: `binding: { workflow, trigger }` or `binding: { pipeline }` on a template or an app manifest (a component's manifest names none: a task that a workflow works is a template); for a workflow task, its own Task Start (the Input Trigger: name, input schema, result from) |
 | **Output** | What it hands back, when it hands anything back | `outputs:` on the envelope, sent by a button whose action ends in `type: submit` |
 
 Every task also carries the same discovery meta: `title`, `description` and `whenToUse`.
+
+To write one, start from the task and draw it last: [Create a task](/design/create-a-task).
 
 **The skill is the only thing that changes.** An Agent presenting a deck and an Agent taking
 a person through a form are handed the same thing: the step on screen and its props. The
@@ -277,6 +279,35 @@ states:
         layout: layouts/step-approve-spec
 ```
 
+**A task can name who takes part.** When a task has more than one person or Agent, it declares
+them once, each a name and what it is, and a step says who it is for by that name:
+
+```yaml
+participants:
+  applicant: person
+  verifier: unoverse://agents/<org>/<name>
+  house: rule
+states:
+  work:
+    states:
+      details:
+        for: applicant
+        layout: layouts/step-details
+      check:
+        for: verifier
+        skill: skills/check
+        asks: [verified]
+```
+
+A participant is `person`, an Agent by its address, or `rule`. A rule's step is answered by the
+task's own workflow, the one its `binding` names: nobody is asked, and the Task Runner hands the
+step out saying `for: rule` so the workflow after it supplies the answer. A step for a named person is the person's
+step, and a step for a named Agent is the Agent's: each reaches its reader exactly as below. The
+task's step tree carries the participant's name, and an Agent's address. A step that names an
+Agent takes answers from that Agent only; another caller is told whose step it is. Lint refuses a step for a
+name the task does not declare, a participant that is none of the three, an Agent of the org that
+is not in `agents/`, and a rule in a task that names no workflow. `for: person` and `for: agent` are unchanged.
+
 A step for the Agent usually names the skill it follows (below); a step for the person shows its
 own screen and needs none. Until every task says `for:`, a step that names a skill is read as the
 Agent's and one that names none as the person's. Each reaches its reader the one way MCP has for it (owner,
@@ -342,9 +373,8 @@ for the caller's model, is deprecated (SEP-2577) and is never used for an Agent'
 
 **The same rule however the task is reached** (owner, 2026-11-16). A template task called directly
 by its address answers the same way the Task Runner does: the calling Agent's steps come back as
-its call's result, and only the person's steps become a form. Not built yet: today a template
-called directly asks the person for every answer it declares, so an Agent that calls it waits on
-the person for its own steps (found 2026-11-15, `server/src/mcp/server/tools.ts`).
+its call's result, and only the person's steps become a form. Built 2026-11-16
+(`server/src/mcp/server/taskSteps.ts`; test `server/tests/mcp/task-steps-who-answers.test.ts`).
 
 Not built yet either: a task picked up again after a restart (`docs/mcp/MCP_TASKS.md` step 11).
 
@@ -406,9 +436,11 @@ on. Ten seconds rides out a reconnect, and the task's saved row keeps what it he
 
 The standard above is ruled. These parts of it are not yet true in the code:
 
-- **One name.** The page saves a task under its short name (`unoverse/about-you`), the Task
-  Runner under what it was given, and map rows carry a `unoverse://tasks/` address. All
-  become `unoverse://tasks/<org>/<name>` (`docs/mcp/MCP_TASKS.md` § 2a, steps U1 to U9).
+- **One name.** Built 2026-10-10: a page, the Task Runner, a saved row and a map row all name a
+  task `unoverse://tasks/<org>/<name>`, read and written by one parser (`docs/mcp/MCP_TASKS.md`
+  § 2a, steps U1 to U9). A canvas's own Task Start is named with its canvas as well,
+  `unoverse://tasks/<org>/<workflow>/<name>` (§ 2b). Not yet checked: a form saved part-way on a
+  page and picked up again in a browser.
 - **Saved by URI.** A task loaded by URI is not saved today.
 - **Analytics decides saving.** The page saves a task, and its submit completes it, only when
   the manifest has an `analytics` action. The finish line (`outputs` and a submit) decides
@@ -458,10 +490,22 @@ The standard above is ruled. These parts of it are not yet true in the code:
   tree, the lint refuses a skill the org does not have, and an org's connection serves the
   skills its tasks name by the Skills extension (the SDK's own `ext/skills`; a guest is served
   none), and a finished task whose result hands out a step answers its caller with that step's
-  skill, its words and a link (`skills.ts`, `tasks.ts`). Not yet proven live, and not yet: a
-  step for the Agent end to end. Today a task with
-  answers tells an outside caller to wait for the person, and an answer sent by `tasks/update`
-  to a Task Runner step is dropped (`docs/mcp/MCP_TASKS.md` § 5a, P2).
+  skill, its words and a link (`skills.ts`, `tasks.ts`). A step for the Agent, built 2026-11-16: a
+  task called by its address hands the Agent's step back as its call's result and takes the
+  Agent's answers on the next call (`taskSteps.ts`). An answer sent by `tasks/update` reaches a
+  Task Runner step that waits for the person, built 2026-11-13 (`docs/mcp/MCP_TASKS.md` § 5a, P2).
+  Not yet: a page's press answering with `tasks/update`.
+- **A step for one named Agent only.** Built 2026-12-20: a task's `participants`, a step's
+  `for: <name>`, the name and the Agent's address on the step tree, the lint, and a step that
+  names an Agent taking answers from that Agent only (read from the Agent's own token), and a
+  participant that is a rule, whose step the Task Runner never asks the person for. Not yet seen
+  live, and not yet: a rule's step answered when an outside caller works the task by its address,
+  where nothing starts the workflow (`docs/mcp/MCP_TASKS.md` § 5d).
+- **Back on a no.** Built 2026-12-20: a step may say `otherwise: <an earlier step>`. When its
+  yes-or-no answer is a no, the answers from that step up to this one are emptied and the task is
+  back on that step, with everything before it kept. The lint checks the step named and that a
+  yes-or-no answer is listed. Works for a task worked by its address and for one walked by the
+  Task Runner. Not yet seen live (`docs/mcp/MCP_TASKS.md` § 5d).
 - **Update Task is not saved.** What the Update Task node fills is published to the screen
   but never written to the row.
 - **The MCP tools.** Which tools an LLM uses to read, fill, move and submit is not checked.
@@ -508,6 +552,19 @@ A plain URI is found by search. Keep `defer_loading: false` to the 3 to 5 tasks 
 almost every run: each one is read on every step of every run, used or not, and lint warns above
 five. An Agent's memory and its skill reader are always there from the start; they are not tasks
 and need no line. Studio marks each such task "From the start" on the Agent's page.
+
+A marketplace MCP is one line and many tools, so it names the tools it starts with under `configs`,
+each by the tool's own name:
+
+```yaml
+tasks:
+  - uri: unoverse://tasks/marketplace/org-github
+    configs:
+      read_file: { defer_loading: false }    # there from the start of every run
+```
+
+Every other tool of that MCP is found by search as before. `configs` is refused on a task of the
+org, which is one tool and takes `defer_loading` itself. These count toward the same five.
 
 ## What happens when a workflow task is called
 

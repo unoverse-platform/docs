@@ -107,6 +107,7 @@
               "design/templates",
               "design/apps",
               "design/tasks",
+              "design/create-a-task",
               "design/identity",
               "design/styles-and-tokens",
               "design/lifecycle-hooks",
