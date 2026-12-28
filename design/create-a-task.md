@@ -7,7 +7,15 @@ Start from the task, never from the screen. A task says what is to be finished, 
 the steps in order and what each step hands back. Once that is written and checked, the screen
 is one view per step, and each view already knows what it must show and collect.
 
-Work in this order. Each part is checked before the next is started.
+**Ask one question first: does it hand something back when the person is done?**
+
+| | Example | Write it as |
+| --- | --- | --- |
+| **Yes**: it has a finish line | Book a visit, apply, pay, renew, block a card | A task, on this page |
+| **No**: it only shows | A comparison, a map, a price card, a summary | A component filled with data ([Components](/design/components)) |
+
+For a task with a finish line, work in this order. Each part is checked before the next is
+started.
 
 | # | Part | You write | Checked by |
 | --- | --- | --- | --- |
