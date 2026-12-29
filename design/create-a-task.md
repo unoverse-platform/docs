@@ -324,10 +324,18 @@ title: Book a visit
 description: Books one visit. The customer says what it is for and the day, a free time is found, and they confirm it.
 whenToUse: >-
   Book a visit. I need an appointment, can I come in on Thursday, find me a time, book me in.
-  It books one visit at one time. Not for changing or cancelling a visit already booked.
+  It books one visit at one time.
 category: Input
 version: 0.1.0
 ```
+
+`whenToUse` is what an Agent finds the task by. Three rules, in order
+([Node discoverability](/nodes/node-discoverability)):
+
+1. Open with the request, three or four ways, short and in the first person.
+2. Then one property, stated as what the task is: "It books one visit at one time."
+3. Nothing else. No steps and no list of what it is not for: every job named in the text pulls
+   messages about that job towards the task.
 
 | Loaded by | How |
 | --- | --- |
