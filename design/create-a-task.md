@@ -122,6 +122,14 @@ The screen draws one row for each thing in the list, and a press picks it. A voi
 form and a model are given the same choices, because the step is handed out through MCP with them
 as its allowed answers; an answer that is none of them is not taken.
 
+The answer holds the `id`. Wherever a later screen prints the answer, it prints the label: the
+words travel with the choices in MCP's own form, so nothing extra is written in the task.
+
+**A yes or no shows what it agrees to.** A step drawn for you that asks one yes or no shows, over
+its two buttons, the answers a no would empty: those of the steps from the one named in `otherwise`
+up to it, or of the step before it when there is no `otherwise`. The yes button says the step's
+`callToAction`.
+
 **The words a person reads.** Write a `title` and a `description` on every step a person sees, and
 a `callToAction` on every step a person answers. They are optional, and a task without them still
 runs, but a step's name is written for the task (`details`) and a person reads the title.
