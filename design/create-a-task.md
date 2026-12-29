@@ -74,14 +74,21 @@ states:
     states:
       details:
         for: customer
+        title: When would you like to come in?
+        description: Tell us what the visit is for and the day that suits you.
+        callToAction: Find a time
         layout: layouts/step-details
         asks: [reason, day]
       find:
         for: house
+        title: Finding a free time
+        description: This takes a moment.
         layout: layouts/step-find
         asks: [slot]
       confirm:
         for: customer
+        title: Book this time?
+        description: Nothing is booked until you say yes.
         layout: layouts/step-confirm
         asks: [confirmed]
         otherwise: details      # a no empties the answers from details on, and starts there again
@@ -94,9 +101,17 @@ The words a task uses:
 | `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`), or `rule`, whose steps the task's own workflow answers |
 | `outputs` | Every answer the task holds, declared once. Give each a `type`, an `enum` when the options are fixed, and a `description`: that is what a person, a host's form or a model answers |
 | `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants |
+| `title` | Optional. What the step is, as the person reads it at the top of the step: the question it asks, or the name of what it shows. One line, plain words. Left out, the step's own name stands in its place |
+| `description` | Optional. One sentence under the title: why it is asked, or what happens next |
+| `callToAction` | Optional. The words on the step's button, for a step a person answers: what pressing it does ("Find a time"). Left out, the button says "Continue" |
 | `asks` | The answers this step hands back, by their names in `outputs` |
 | `otherwise` | The earlier step to go back to when this step's yes-or-no answer is a no. The answers from that step up to this one are emptied; everything before is kept |
 | `skill` | For an Agent's step: the skill it follows, `skill: skills/<name>` ([Tasks: a step carries its skill](/design/tasks#a-step-carries-its-skill)) |
+
+**Write a title and a description on every step a person sees.** Both are optional, and a task
+without them is still a task. But a step's name is written for the task (`details`, `find`), and a
+person reads the title: "When would you like to come in?" says what to do, and "Details" does not.
+Write them when you write the step, in the words the organisation uses.
 
 **A template or a component.** A task that a workflow works is a template: its manifest names
 the workflow, and a component's manifest names none. A task that only asks a person and hands
@@ -135,8 +150,14 @@ view is then drawn against real fields.
 
 ## 3. Draw one view per step
 
-Each step has one layout. It shows what the step needs and collects only the answers the step
-asks for.
+**A step with no `layout` is drawn for you.** The design system's rules write its view from what
+the task already says: the step's `title` and `description` at the top, one field for each answer
+by its kind (a text box, a number, a choice, a yes or no as two buttons), and a button that says
+the step's `callToAction`. A step a workflow or an Agent answers shows each answer as it is found,
+and a loading placeholder until then. So start with no layouts, look at the task in **studio**,
+and write a layout only for a step the rules do not draw the way it needs.
+
+A layout you write shows what the step needs and collects only the answers the step asks for.
 
 <CodeGroup>
 
@@ -256,7 +277,8 @@ answers. Open what it handed back and read it.
 - `unoverse lint` passes with no warning on the task
 - Every step says who it is for and what it asks
 - Every answer has a type and a description, and a source
-- Every step is drawn in **studio**
+- Every step a person sees has a `title` and a `description`
+- Every step is drawn in **studio**, by the rules or by its own layout
 - The manifest names a workflow that exists, and one real run finished
 
 ## Related
