@@ -119,7 +119,10 @@ runs, but a step's name is written for the task (`details`) and a person reads t
 | `callToAction` | A verb and what happens. Three words at most | Find a time | Continue |
 
 For all three: write to the person as "you"; each step's words make sense with no other step in
-mind; use the words the organisation's customers use, never the task's own names. `unoverse lint`
+mind; name the thing itself, never the task's own word for it ("see what's left" tells a customer
+nothing: left of what?). Write them once, when you write the task: they are saved in the step and
+shown as written. The title and description are drawn by the design system's `heading` component,
+and its two fields carry this same brief: read them there before you write. `unoverse lint`
 refuses a title, description or button over its length, and a title that ends in a full stop.
 
 **A template or a component.** A task that a workflow works is a template: its manifest names
