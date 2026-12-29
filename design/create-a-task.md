@@ -328,6 +328,17 @@ one task either way, with the same status and the same result.
 The task is done when one real run goes from the first step to the last and hands back its
 answers. Open what it handed back and read it.
 
+**The band over a task is the org's own.** The design system draws no header on a task. An org
+that wants one (its logo, the task's title in its colour) makes it as a component of its own and
+names it once in its own rules, `rules/template.yaml`:
+
+```yaml
+step_header: { component: task-band, title: title }
+```
+
+Every task of that org drawn for you then stands under it, and the band is handed the task's own
+`title`. `title` here names the prop of the component that takes it.
+
 ## One state, and it is the task's
 
 A task has one state: the answers it holds and the step it is on, kept in its run. Nothing else
