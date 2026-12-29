@@ -128,8 +128,12 @@ words travel with the choices in MCP's own form, so nothing extra is written in 
 **A short choice is chips.** An answer with an `enum` of up to eight options is drawn with every
 option on the screen, each a chip to press, the chosen one ticked. A longer set is a drop-down.
 
-**A yes or no shows what it agrees to.** A step drawn for you that asks one yes or no shows, over
-its two buttons, the answers a no would empty: those of the steps from the one named in `otherwise`
+**What a step shows sits on one card.** A step a workflow or an Agent answers shows each answer as
+it is found, its name small and the answer large, all on one card, with a loading ghost where an
+answer has not arrived.
+
+**A yes or no shows what it agrees to.** A step drawn for you that asks one yes or no shows, on the
+same card over its two buttons, the answers a no would empty: those of the steps from the one named in `otherwise`
 up to it, or of the step before it when there is no `otherwise`. The yes button says the step's
 `callToAction`.
 
@@ -323,6 +327,16 @@ one task either way, with the same status and the same result.
 
 The task is done when one real run goes from the first step to the last and hands back its
 answers. Open what it handed back and read it.
+
+## One state, and it is the task's
+
+A task has one state: the answers it holds and the step it is on, kept in its run. Nothing else
+keeps a copy. A screen, a voice, an Agent and the workflow all read that state and change it the
+same way, through MCP: an answer goes in with `tasks/update`, and whoever follows the task
+(`subscriptions/listen`) is sent the whole task again when it changes (`notifications/tasks`). So a
+time picked by voice shows on the screen at once, and a press on the screen is heard by the voice.
+A view you write, and a view drawn for you, only draw that state. Never hold an answer anywhere
+else to make two places agree. [Tasks: one state](/design/tasks#one-state) has the whole of it.
 
 ## Done means
 
