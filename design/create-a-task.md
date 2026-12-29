@@ -118,7 +118,7 @@ runs, but a step's name is written for the task (`details`) and a person reads t
 | `description` | One short sentence, twelve words at most: what to do now, or what they get. Never how the task works | Start with the day that suits you. | Your answers decide which times the next step shows. |
 | `callToAction` | A verb and what happens. Three words at most | Find a time | Continue |
 
-For all three: write to the person as "you"; each step's words make sense with no other step in
+For all three: write to the person as "you", never as "we" (no "we", "we're", "we'll", "our"); each step's words make sense with no other step in
 mind; name the thing itself, never the task's own word for it ("see what's left" tells a customer
 nothing: left of what?). Write them once, when you write the task: they are saved in the step and
 shown as written. The title and description are drawn by the design system's `heading` component,
