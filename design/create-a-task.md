@@ -281,6 +281,21 @@ The workflow is built on a canvas. It does two things for the task:
 | Answers each step that is for a rule | The Task Runner hands the step out saying `for: rule`, and the nodes after it supply the answer ([Tasks: run by a node](/design/tasks#run-by-a-node)) |
 | Receives the finished answers | The submit that completes the task calls the workflow at its trigger with them ([Tasks: the submit](/design/tasks#the-submit)) |
 
+**The task says what a step hands back. The canvas decides how.** A step for a rule is answered by
+whatever nodes follow the Task Runner, one or several in a row:
+
+| The answer comes from | Use it when |
+| --- | --- |
+| A node that calls an API | The answer is in another system: a booking, a price, a record |
+| A model | The answer has to be written or judged |
+| An Agent with its tools | The answer takes several moves to find |
+| Another task | The work is already a task of its own ([Tasks: what every task gets from MCP](/design/tasks#what-every-task-gets-from-mcp), subtasks) |
+| A node that hands back a sample answer | A demo or a test, where the real call must not be made. Give the sample the same fields as the real answer, and say on screen that it is a sample |
+
+Nothing about this is written in the task, and the task does not change when the canvas does: swap
+a sample for the real call and every step, screen and answer stays as it is. To the caller it is
+one task either way, with the same status and the same result.
+
 The task is done when one real run goes from the first step to the last and hands back its
 answers. Open what it handed back and read it.
 
