@@ -100,6 +100,7 @@ The words a task uses:
 | --- | --- |
 | `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`), or `rule`, whose steps the task's own workflow answers |
 | `outputs` | Every answer the task holds, declared once. Give each a `type`, an `enum` when the options are fixed, and a `description`: that is what a person, a host's form or a model answers |
+| `options` | On an answer: the task's own list it is picked from, by the list's name in `outputs`, for choices found while the task runs (the free times, the matching products). The list is `type: array`, each thing an `id` and a `label`; the answer is `type: string` and holds the `id` of the one picked |
 | `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants |
 | `title` | Optional. What the person is doing, read at the top of the step. Left out, the step's own name stands in its place |
 | `description` | Optional. One short sentence under the title |
@@ -107,6 +108,19 @@ The words a task uses:
 | `asks` | The answers this step hands back, by their names in `outputs` |
 | `otherwise` | The earlier step to go back to when this step's yes-or-no answer is a no. The answers from that step up to this one are emptied; everything before is kept |
 | `skill` | For an Agent's step: the skill it follows, `skill: skills/<name>` ([Tasks: a step carries its skill](/design/tasks#a-step-carries-its-skill)) |
+
+**A choice found while the task runs.** A fixed choice is an `enum`. A choice among things the
+workflow finds is `options`: the workflow hands back the list, and the next step picks from it.
+
+```yaml
+outputs:
+  times: { type: array,  description: "The free times: each an id and a label." }
+  slot:  { type: string, options: times, description: The time picked. }
+```
+
+The screen draws one row for each thing in the list, and a press picks it. A voice, a host's own
+form and a model are given the same choices, because the step is handed out through MCP with them
+as its allowed answers; an answer that is none of them is not taken.
 
 **The words a person reads.** Write a `title` and a `description` on every step a person sees, and
 a `callToAction` on every step a person answers. They are optional, and a task without them still

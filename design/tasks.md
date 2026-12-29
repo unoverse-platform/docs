@@ -483,8 +483,9 @@ The standard above is ruled. These parts of it are not yet true in the code:
 - **A step's own answers.** Built 2026-11-10: the compiler stamps each step with the
   `outputs` its layout writes (`asks` on the step tree), and the Task Runner hands out only the
   current step's, with `schema`, and drops an answer outside it (`checkedAnswers`). A task
-  served without `asks` is walked as before. Not yet: options taken from a prop (a list that
-  arrives with the data rather than a fixed `enum`) are not designed, and the Decision node's
+  served without `asks` is walked as before. Built 2026-12-29: an answer picked from a list the
+  task holds (`options: <output>`, [Create a task](/design/create-a-task)) is handed out with the
+  list's own choices. Not yet: the Decision node's
   answers (keyed by name, with `choice`) are not yet a shape the Task Runner reads.
 - **A step's skill.** Built 2026-11-13: `skill: skills/<name>` on a step is carried on the step
   tree, the lint refuses a skill the org does not have, and an org's connection serves the
