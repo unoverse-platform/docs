@@ -22,7 +22,7 @@ started.
 | 1 | **The task** | Who takes part, the answers, the steps. No drawing | `unoverse lint` |
 | 2 | **The records** | What the task reads and what it makes | The list, read against the steps |
 | 3 | **The views** | One view per step | **studio**, step by step |
-| 4 | **The workflow** | The workflow that works it | One real run |
+| 4 | **The canvas** | The Task Runner, and the nodes that answer what nobody is asked | One real run |
 
 What a task is, and what every task gets from MCP, is on [Tasks](/design/tasks). This page is
 how to write one.
@@ -52,7 +52,7 @@ name: book-visit
 # WHO TAKES PART, declared once. A step says who it is for by one of these names.
 participants:
   customer: person
-  house: rule            # answered by the task's own workflow (manifest.yaml, binding)
+  house: rule            # answered by the nodes after the task's Task Runner, on its canvas
 
 # THE ANSWERS, declared once. Every step shares them and asks only its own.
 outputs:
@@ -98,7 +98,7 @@ The words a task uses:
 
 | Word | Says |
 | --- | --- |
-| `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`), or `rule`, whose steps the task's own workflow answers |
+| `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`), or `rule`, whose steps the nodes after the task's Task Runner answer |
 | `outputs` | Every answer the task holds, declared once. Give each a `type`, an `enum` when the options are fixed, and a `description`: that is what a person, a host's form or a model answers |
 | `options` | On an answer: the task's own list it is picked from, by the list's name in `outputs`, for choices found while the task runs (the free times, the matching products). The list is `type: array`, each thing an `id` and a `label`; the answer is `type: string` and holds the `id` of the one picked |
 | `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants |
@@ -315,9 +315,14 @@ The rules for a view:
 
 Open the task in **studio** and walk every step at several widths.
 
-## 4. Name the workflow
+## 4. Put the task on a canvas
 
-The manifest carries the discovery meta, and the workflow that works the task:
+**The task is the workflow.** There is no second workflow beside it. On a canvas the task is one
+node, the Task Runner, set to this task. It walks the steps, asks each person theirs, and holds
+the task's one state. The only other nodes are the ones wired after it, which answer the steps
+nobody is asked.
+
+The manifest carries the discovery meta, and names the canvas the task runs on:
 
 ```yaml templates/book-visit/manifest.yaml
 title: Book a visit
@@ -327,16 +332,19 @@ whenToUse: >-
   It books one visit at one time. Not for changing or cancelling a visit already booked.
 category: Input
 version: 0.1.0
-# THE WORKFLOW THAT WORKS IT: it answers the house's step and receives the finished answers.
+# THE CANVAS IT RUNS ON: where its Task Runner is, and the nodes that answer the house's step.
 binding: { workflow: wf-book-visit, trigger: start }
 ```
 
-The workflow is built on a canvas. It does two things for the task:
-
-| It | How |
+| On the canvas | What it does |
 | --- | --- |
-| Answers each step that is for a rule | The Task Runner hands the step out saying `for: rule`, and the nodes after it supply the answer ([Tasks: run by a node](/design/tasks#run-by-a-node)) |
-| Receives the finished answers | The submit that completes the task calls the workflow at its trigger with them ([Tasks: the submit](/design/tasks#the-submit)) |
+| The Task Runner | Walks the task. It hands each step out in turn; a step that is `for: rule` goes to the nodes after it ([Tasks: run by a node](/design/tasks#run-by-a-node)) |
+| The nodes after it | Supply the answer to that step, under the task's own answer names |
+| The trigger | Receives the finished answers when the submit completes the task ([Tasks: the submit](/design/tasks#the-submit)) |
+
+**Never write the steps a second time.** No node works out which step the task is on, keeps its
+answers, or decides when it is finished: the Task Runner says. A lane of code that reads the
+answers and picks the step is a copy of the task, and the two will disagree.
 
 **The task says what a step hands back. The canvas decides how.** A step for a rule is answered by
 whatever nodes follow the Task Runner, one or several in a row:
@@ -384,7 +392,7 @@ else to make two places agree. [Tasks: one state](/design/tasks#one-state) has t
 - Every answer has a type and a description, and a source
 - Every step a person sees has a `title` and a `description`
 - Every step is drawn in **studio**, by the rules or by its own layout
-- The manifest names a workflow that exists, and one real run finished
+- The task's Task Runner is on the canvas the manifest names, and one real run finished
 
 ## Related
 
