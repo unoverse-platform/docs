@@ -74,14 +74,14 @@ states:
     states:
       details:
         for: customer
-        title: When would you like to come in?
-        description: Tell us what the visit is for and the day that suits you.
+        title: Book your visit
+        description: Start with the day that suits you.
         callToAction: Find a time
         layout: layouts/step-details
         asks: [reason, day]
       find:
         for: house
-        title: Finding a free time
+        title: Finding you a time
         description: This takes a moment.
         layout: layouts/step-find
         asks: [slot]
@@ -101,28 +101,26 @@ The words a task uses:
 | `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`), or `rule`, whose steps the task's own workflow answers |
 | `outputs` | Every answer the task holds, declared once. Give each a `type`, an `enum` when the options are fixed, and a `description`: that is what a person, a host's form or a model answers |
 | `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants |
-| `title` | Optional. What the step is, as the person reads it at the top of the step: the question it asks, or the name of what it shows. One line, plain words. Left out, the step's own name stands in its place |
-| `description` | Optional. One sentence under the title: why it is asked, or what happens next |
-| `callToAction` | Optional. The words on the step's button, for a step a person answers: what pressing it does ("Find a time"). Left out, the button says "Continue" |
+| `title` | Optional. What the person is doing, read at the top of the step. Left out, the step's own name stands in its place |
+| `description` | Optional. One short sentence under the title |
+| `callToAction` | Optional. The words on the step's button, for a step a person answers. Left out, the button says "Continue" |
 | `asks` | The answers this step hands back, by their names in `outputs` |
 | `otherwise` | The earlier step to go back to when this step's yes-or-no answer is a no. The answers from that step up to this one are emptied; everything before is kept |
 | `skill` | For an Agent's step: the skill it follows, `skill: skills/<name>` ([Tasks: a step carries its skill](/design/tasks#a-step-carries-its-skill)) |
 
-**Write a title and a description on every step a person sees.** Both are optional, and a task
-without them is still a task. But a step's name is written for the task (`details`, `find`), and a
-person reads the title: "When would you like to come in?" says what to do, and "Details" does not.
-Write them when you write the step, in the words the organisation uses.
+**The words a person reads.** Write a `title` and a `description` on every step a person sees, and
+a `callToAction` on every step a person answers. They are optional, and a task without them still
+runs, but a step's name is written for the task (`details`) and a person reads the title.
 
-**Each one is read by someone who has seen nothing else.** A person may arrive at a step from a
-chat, a link or a voice, so its title and description must make sense with no other step in mind:
+| | Rule | Good | Not |
+|---|---|---|---|
+| `title` | What the person is doing, in their words. About their goal, never about the form. Six words at most, no full stop | Book your visit | Which details do you have? |
+| `description` | One short sentence, twelve words at most: what to do now, or what they get. Never how the task works | Start with the day that suits you. | Your answers decide which times the next step shows. |
+| `callToAction` | A verb and what happens. Three words at most | Find a time | Continue |
 
-- Say what the person is doing and what they get for it, in their words: "Tell us about your car and
-  we will show what you still need to do to renew it."
-- Never point at something the person has not been shown yet: "What's left to do depends on these
-  answers" means nothing on a first step, because nobody has said what is left of what.
-- No word of the task's own (a step's name, an answer's name, "the workflow").
-- Read the title and description alone, with the rest of the screen covered. If a stranger could not
-  say what the step is for, write them again.
+For all three: write to the person as "you"; each step's words make sense with no other step in
+mind; use the words the organisation's customers use, never the task's own names. `unoverse lint`
+refuses a title, description or button over its length, and a title that ends in a full stop.
 
 **A template or a component.** A task that a workflow works is a template: its manifest names
 the workflow, and a component's manifest names none. A task that only asks a person and hands
