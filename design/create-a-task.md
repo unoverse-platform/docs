@@ -125,6 +125,9 @@ as its allowed answers; an answer that is none of them is not taken.
 The answer holds the `id`. Wherever a later screen prints the answer, it prints the label: the
 words travel with the choices in MCP's own form, so nothing extra is written in the task.
 
+**A short choice is chips.** An answer with an `enum` of up to eight options is drawn with every
+option on the screen, each a chip to press, the chosen one ticked. A longer set is a drop-down.
+
 **A yes or no shows what it agrees to.** A step drawn for you that asks one yes or no shows, over
 its two buttons, the answers a no would empty: those of the steps from the one named in `otherwise`
 up to it, or of the step before it when there is no `otherwise`. The yes button says the step's
