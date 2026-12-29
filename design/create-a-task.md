@@ -125,6 +125,33 @@ as its allowed answers; an answer that is none of them is not taken.
 The answer holds the `id`. Wherever a later screen prints the answer, it prints the label: the
 words travel with the choices in MCP's own form, so nothing extra is written in the task.
 
+**A starting value from the person's profile.** An answer can start from a fact the org keeps
+about the person. Name the fact as the answer's `default`:
+
+```yaml
+outputs:
+  ownerEmail:
+    type: string
+    title: Email
+    default: "{{profile.email}}"
+    description: Where the confirmation is sent.
+```
+
+The step opens with the person's own value in the box. They change it or leave it, and only what
+they submit becomes the task's answer. Nothing is copied into the task before that, and a task gets
+only the facts it names.
+
+| Rule | Why |
+|---|---|
+| One fact, the whole value: `"{{profile.<fact>}}"` | The lint refuses a sentence built around it |
+| The fact is a key in the org's profile list | A fact the list does not hold leaves the box empty |
+| Only the signed-in person's own | It is read with their own sign-in. A guest gets an empty box and types |
+| An answer that is words | A yes or no is only ever the person's, so it is never proposed |
+| It reads, it never writes | A task cannot change a profile by starting from it |
+
+It travels as MCP's own starting value for a field (`default`), so a screen, a voice or an Agent
+showing the step all start from the same value.
+
 **A short choice is chips.** An answer with an `enum` of up to eight options is drawn with every
 option on the screen, each a chip to press, the chosen one ticked. A longer set is a drop-down.
 
