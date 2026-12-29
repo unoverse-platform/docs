@@ -286,7 +286,6 @@ them once, each a name and what it is, and a step says who it is for by that nam
 participants:
   applicant: person
   verifier: unoverse://agents/<org>/<name>
-  house: rule
 states:
   work:
     states:
@@ -299,14 +298,13 @@ states:
         asks: [verified]
 ```
 
-A participant is `person`, an Agent by its address, or `rule`. A rule's step is answered by the
-task's own workflow, the one its `binding` names: nobody is asked, and the Task Runner hands the
-step out saying `for: rule` so the workflow after it supplies the answer. A step for a named person is the person's
+A participant is `person` or an Agent by its address. Every step is the task's own: nothing is
+built around a task to answer one. A step for a named person is the person's
 step, and a step for a named Agent is the Agent's: each reaches its reader exactly as below. The
 task's step tree carries the participant's name, and an Agent's address. A step that names an
 Agent takes answers from that Agent only; another caller is told whose step it is. Lint refuses a step for a
-name the task does not declare, a participant that is none of the three, an Agent of the org that
-is not in `agents/`, and a rule in a task that names no workflow. `for: person` and `for: agent` are unchanged.
+name the task does not declare and an Agent of the org that is not in `agents/`. `for: person`
+and `for: agent` are unchanged.
 
 A step for the Agent usually names the skill it follows (below); a step for the person shows its
 own screen and needs none. Until every task says `for:`, a step that names a skill is read as the
