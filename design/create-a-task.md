@@ -113,6 +113,17 @@ without them is still a task. But a step's name is written for the task (`detail
 person reads the title: "When would you like to come in?" says what to do, and "Details" does not.
 Write them when you write the step, in the words the organisation uses.
 
+**Each one is read by someone who has seen nothing else.** A person may arrive at a step from a
+chat, a link or a voice, so its title and description must make sense with no other step in mind:
+
+- Say what the person is doing and what they get for it, in their words: "Tell us about your car and
+  we will show what you still need to do to renew it."
+- Never point at something the person has not been shown yet: "What's left to do depends on these
+  answers" means nothing on a first step, because nobody has said what is left of what.
+- No word of the task's own (a step's name, an answer's name, "the workflow").
+- Read the title and description alone, with the rest of the screen covered. If a stranger could not
+  say what the step is for, write them again.
+
 **A template or a component.** A task that a workflow works is a template: its manifest names
 the workflow, and a component's manifest names none. A task that only asks a person and hands
 the answers back to whoever opened it may be a component
