@@ -74,7 +74,7 @@ states:
     states:
       details:
         for: customer
-        title: Book your visit
+        title: Choose a day
         description: Start with the day that suits you.
         callToAction: Find a time
         layout: layouts/step-details
@@ -143,7 +143,7 @@ runs, but a step's name is written for the task (`details`) and a person reads t
 
 | | Rule | Good | Not |
 |---|---|---|---|
-| `title` | What the person is doing, in their words. About their goal, never about the form. Six words at most, no full stop | Book your visit | Which details do you have? |
+| `title` | What this one step is for, in the person's words. Never the task's own title again: that names the whole job and is already shown over the task, so a step that repeats it says nothing. Six words at most, no full stop | Choose a day | Book your visit (the task's name); Which details do you have? |
 | `description` | One short sentence, twelve words at most: what to do now, or what they get. Never how the task works | Start with the day that suits you. | Your answers decide which times the next step shows. |
 | `callToAction` | A verb and what happens. Three words at most | Find a time | Continue |
 
