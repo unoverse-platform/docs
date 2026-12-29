@@ -144,7 +144,8 @@ only the facts it names.
 | Rule | Why |
 |---|---|
 | One fact, the whole value: `"{{profile.<fact>}}"` | The lint refuses a sentence built around it |
-| The fact is a key in the org's profile list | A fact the list does not hold leaves the box empty |
+| `name`, `email`, `title`, `mobile`, `timeZone` are the person's own account | Every signed-in person has them, on any org, from their sign-in and their own profile page |
+| Any other fact is a key in the org's profile list | A fact the list does not hold leaves the box empty |
 | Only the signed-in person's own | It is read with their own sign-in. A guest gets an empty box and types |
 | An answer that is words | A yes or no is only ever the person's, so it is never proposed |
 | It reads, it never writes | A task cannot change a profile by starting from it |
