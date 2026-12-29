@@ -374,6 +374,14 @@ by its address answers the same way the Task Runner does: the calling Agent's st
 its call's result, and only the person's steps become a form. Built 2026-11-16
 (`server/src/mcp/server/taskSteps.ts`; test `server/tests/mcp/task-steps-who-answers.test.ts`).
 
+**While the person answers, the Agent speaks** (2026-12-29). A step for the person opens as a
+form, and the Agent that opened the task is told so at once: its call's answer is the task itself,
+as MCP reports it, waiting for the person. The Agent says so in its own words ("Your renewal is
+open beside the chat"). When the person submits the form, their answers reach the Agent as its
+next message, and it goes on with its own step or its closing words. To show those words as they
+are written, wire the chat's component to the Agent's `stream` output; `text` arrives only when
+the Agent's run ends.
+
 Not built yet either: a task picked up again after a restart (`docs/mcp/MCP_TASKS.md` step 11).
 
 ## Its events
