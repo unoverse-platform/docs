@@ -53,7 +53,7 @@ name: book-visit
 outputs:
   reason:    { type: string, minLength: 1, description: What the visit is for, in the customer's own words. }
   day:       { type: string, description: The day the customer wants, as YYYY-MM-DD. }
-  slot:      { type: string, description: The free time found on that day, as the customer reads it. Handed back by the Agent. }
+  slot:      { type: string, description: The free time found on that day, as the customer reads it. Handed back by the service. }
   confirmed: { type: boolean, description: Book this time. }
 
 # WHAT A STEP SHOWS that the person did not type on it. Same names as the answers, so what is held fills them.
@@ -75,11 +75,10 @@ states:
         layout: layouts/step-details
         asks: [reason, day]
       find:
-        for: agent
+        for: service                  # another system answers: the calls in findtime.yaml
         title: Finding you a time
         description: This takes a moment.
         layout: layouts/step-find
-        skill: skills/find-a-time     # how the Agent finds it, and what to hand back
         asks: [slot]
       confirm:
         for: person
@@ -96,8 +95,9 @@ The words a task uses:
 | --- | --- |
 | `participants` | Who takes part, each a name and what it is: `person`, an Agent by its address (`unoverse://agents/<org>/<name>`),  |
 | `outputs` | Every answer the task holds, declared once. Give each a `type`, an `enum` when the options are fixed, and a `description`: that is what a person, a host's form or a model answers |
+| `required` | On an answer: `required: false` makes it optional. Left out, the answer is required ([Required and optional answers](#required-and-optional-answers)) |
 | `options` | On an answer: the task's own list it is picked from, by the list's name in `outputs`, for choices found while the task runs (the free times, the matching products). The list is `type: array`, each thing an `id` and a `label`; the answer is `type: string` and holds the `id` of the one picked |
-| `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants |
+| `for` | The one participant a step is for. A task with one person and no one else may write `for: person` and declare no participants. `for: service` is a step another system answers ([A step that calls a service](#a-step-that-calls-a-service)) |
 | `title` | Optional. What the person is doing, read at the top of the step. Left out, the step's own name stands in its place |
 | `description` | Optional. One short sentence under the title |
 | `callToAction` | Optional. The words on the step's button, for a step a person answers. Left out, the button says "Continue" |
@@ -106,7 +106,7 @@ The words a task uses:
 | `skill` | For an Agent's step: the skill it follows, `skill: skills/<name>` ([Tasks: a step carries its skill](/design/tasks#a-step-carries-its-skill)) |
 
 **A choice found while the task runs.** A fixed choice is an `enum`. A choice among things the
-Agent finds is `options`: the Agent hands back the list, and the next step picks from it.
+service or an Agent finds is `options`: it hands back the list, and the next step picks from it.
 
 ```yaml
 outputs:
@@ -140,14 +140,36 @@ only the facts it names.
 | Rule | Why |
 |---|---|
 | One fact, the whole value: `"{{profile.<fact>}}"` | The lint refuses a sentence built around it |
-| `name`, `email`, `title`, `mobile`, `timeZone` are the person's own account | Every signed-in person has them, on any org, from their sign-in and their own profile page |
+| `name`, `email`, `role`, `company` are Signal's record of the person | The org's own record of them, the same one its Agent knows them by |
 | Any other fact is a key in the org's profile list | A fact the list does not hold leaves the box empty |
-| Only the signed-in person's own | It is read with their own sign-in. A guest gets an empty box and types |
+| Only the signed-in person's own | The person the platform signed in for this task, never one a caller names. A guest gets an empty box and types |
 | An answer that is words | A yes or no is only ever the person's, so it is never proposed |
-| It reads, it never writes | A task cannot change a profile by starting from it |
+| A fact in the org's list is saved back when the task finishes | What the person submitted becomes the fact's value, so the next task starts from it. Nothing is saved from a task that is not finished |
+| Who the person is is never written | `name`, `email`, `role` and `company` are only read. A task cannot change Signal's record of a person |
 
 It travels as MCP's own starting value for a field (`default`), so a screen, a voice or an Agent
 showing the step all start from the same value.
+
+### Required and optional answers
+
+Every answer is required. To make one optional, say so on the answer:
+
+```yaml
+outputs:
+  plate:  { type: string, description: The car's plate. }                    # required
+  notes:  { type: string, required: false, description: Anything to add. }   # optional
+```
+
+Nothing else is written. It is the same for every kind of answer, on every task:
+
+| | Required (the default) | `required: false` |
+| --- | --- | --- |
+| On the screen | A `*` beside the answer's name: a text box, a number, a drop-down, and the name over a set of chips. The step's button is dimmed and cannot be pressed until every required answer on the step is given | No mark, and the button does not wait for it |
+| The task | Does not pass the step while the answer is empty: it asks the same step again | Passes the step with the answer left empty |
+| A voice, a host's own form, a model | The answer is in the step's `required` list, MCP's own | It is left out of that list |
+
+It travels in MCP's own form: the step's question lists its required answers
+(`requestedSchema.required`), so whatever shows the step knows which ones it needs.
 
 **A short choice is chips.** An answer with an `enum` of up to eight options is drawn with every
 option on the screen, each a chip to press, the chosen one ticked. A longer set is a drop-down.
@@ -205,7 +227,7 @@ The lint refuses:
 List what the task reads and what it makes, each as a kind of record: here, the free times it
 reads and the visit it makes. Read the list against the steps:
 
-- Every answer a person is not asked for has a source: a record or an Agent.
+- Every answer a person is not asked for has a source: a record, a service or an Agent.
 - Nothing about one product, place or person is written into the task. It arrives as data, in a
   prop.
 
@@ -259,7 +281,7 @@ children:
 ```
 
 ```yaml layouts/step-find.yaml
-# FIND (for: agent). Nobody is asked: the Agent hands back `slot`.
+# FIND (for: service). Nobody is asked: the task's own calls hand back `slot`.
 type: Text
 value: Finding a free time on that day.
 style: { font: body.md, color: text.secondary }
@@ -304,7 +326,7 @@ The rules for a view:
 | A field writes an answer by its name: `props: { value: <answer> }` on a form atom | The step asks for what its layout writes |
 | A person's step ends in a button whose action is, or ends in, `type: submit` | The submit hands the step's answers back, and the task hands out the next step |
 | A view need not move the step | Once a step's answers are held the task hands out the next one, so the screen, a voice and an Agent agree where it is |
-| A step for an Agent has no button | Nobody presses anything: the Agent answers |
+| A step for a service or an Agent has no button | Nobody presses anything: the service or the Agent answers |
 | What a step shows but did not collect is a prop of the same name, with a `preview` | **studio** draws every step finished, and the held answer fills it at run time |
 | Use the design system's parts | The form atoms, the buttons and the rows already exist ([Design system](/design/design-system)) |
 
@@ -329,6 +351,23 @@ category: Input
 version: 0.1.0
 ```
 
+**Its icon and its image.** Two more lines, both optional, give the task its own picture:
+
+```yaml templates/book-visit/manifest.yaml
+icon: calendar
+image: assets/book-visit.jpg
+```
+
+| Line | You write | Checked by the lint |
+|---|---|---|
+| `icon` | One name from the design system's icons ([Styles and tokens](/design/styles-and-tokens)) | A name the design system does not hold is refused |
+| `image` | One picture: the org's own file, `assets/<file>`, or an `https` link | Anything else is refused |
+
+A task that is put down with its ✕ stands in the conversation as one row: its image, or its icon
+when it has no image, then its title. Pressing the row opens the task again where it was. A task
+with neither line wears the default icon of the template rules (`step_frame.closedIcon`). How the
+row looks is those rules', never the task's.
+
 `whenToUse` is what an Agent finds the task by. Three rules, in order
 ([Node discoverability](/nodes/node-discoverability)):
 
@@ -347,10 +386,58 @@ version: 0.1.0
 which step it is on, keeps its answers or decides when it is finished. A gate that reads the step,
 or a box that answers one, is a copy of the task, and the two will disagree.
 
-**A step that needs another system is still the task's own step.** It is a step for an Agent, and
-its skill says where the answer comes from: a tool the Agent has, another task, or, in a demo, a
-sample answer the skill gives with the same fields as the real one. Swap the sample for the real
-call in the skill, and every step, screen and answer stays as it is.
+## A step that calls a service
+
+A step that needs another system (look up a record, find free times, make a booking) is
+`for: service`. Nobody is asked: not the person, and not an Agent. The task runs the step's calls
+itself, keeps the answers the step asks for, and goes on to the next step.
+
+```yaml
+find:
+  for: service
+  title: "Finding free times"
+  asks: [times, centre]
+```
+
+The calls are a file in the task's own folder, named in its `manifest.yaml` for that step
+([Lifecycle hooks: your own calls](/design/lifecycle-hooks#your-own-calls)):
+
+<CodeGroup>
+
+```yaml manifest.yaml
+lifecycle:
+  - { phase: onEnterView, layouts: [ find ], handler: findTimes }
+```
+
+```yaml findtimes.yaml
+# SAMPLE: no booking service is connected yet.
+calls: []
+
+returns: >-
+  return {
+    centre: 'Example centre',
+    times: [ { id: 'demo-1', label: 'Tuesday 5 January, 09:00' } ]
+  }
+```
+
+</CodeGroup>
+
+**Start with a sample, then swap in the real call.** `calls: []` with fixed values in `returns`
+is a stand-in that needs no service. When the service exists, write the call in `calls`, with its
+host in `allowedHosts` and its key named in `credentials`; the key is entered once on the canvas
+and never written in a file. The step, its screen and its answers stay as they are.
+
+`returns` hands back the step's answers by their names in `outputs`. Anything else it returns is
+left out. A step whose calls hand back nothing is not passed: the task says its service did not
+answer.
+
+| The step needs | Write |
+| --- | --- |
+| Another system: a lookup, a booking, a payment | `for: service` |
+| Judgement: reading, writing, deciding what to say | `for: agent`, with a `skill` |
+| The person's own answer | `for: person` |
+
+An Agent is never given a step only to read out fixed values or to make one plain call.
 
 The task is done when one real run goes from the first step to the last and hands back its
 answers. Open what it handed back and read it.

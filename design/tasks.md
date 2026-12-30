@@ -31,7 +31,9 @@ a task, whatever it is for:
 | **Input** | The workflow or pipeline that works it | The meta: `binding: { workflow, trigger }` or `binding: { pipeline }` on a template or an app manifest (a component's manifest names none: a task that a workflow works is a template); for a workflow task, its own Task Start (the Input Trigger: name, input schema, result from) |
 | **Output** | What it hands back, when it hands anything back | `outputs:` on the envelope, sent by a button whose action ends in `type: submit` |
 
-Every task also carries the same discovery meta: `title`, `description` and `whenToUse`.
+Every task also carries the same discovery meta: `title`, `description` and `whenToUse`. It may
+carry its own picture too, an `icon` and an `image`, both optional
+([Create a task](/design/create-a-task)).
 
 To write one, start from the task and draw it last: [Create a task](/design/create-a-task).
 
@@ -454,8 +456,10 @@ The standard above is ruled. These parts of it are not yet true in the code:
 - **Attempts.** A row is found by workflow, person and task today, and a finished task
   cannot be started again for the same person. It becomes one row per attempt, found by the
   person's open attempt at the task's URI, and every step carries the attempt's id.
-- **Optional fields.** Whether a prop can be marked `required` is not checked; today every
-  collected answer holds the step back.
+- **Naming the empty answer.** A step's button waits for every required answer
+  ([Create a task: required and optional answers](/design/create-a-task#required-and-optional-answers)).
+  A step that still comes back short, from a voice or a host's own form, does not yet say which
+  answer is missing.
 - **Workflow tasks saved.** A workflow's or a pipeline's run is not saved, so it cannot be
   resumed after a restart (`docs/mcp/MCP_TASKS.md` step 11).
 - **Its own events.** Today seven places in the conversation code send a task's events, the
